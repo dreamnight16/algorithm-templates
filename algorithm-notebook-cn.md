@@ -4,8 +4,11 @@
 
 1. [快速参考](#1-快速参考)
 2. [基础数据结构](#2-基础数据结构)
+   - [区间多层并查集](#range-dsu) · [掩码分层并查集](#and-path-dsu) · [Segment Tree Beats](#segment-tree-beats)
 3. [图论](#3-图论)
+   - [点双与圆方森林](#block-cut-forest) · [函数图](#functional-graph) · [点分治](#centroid-decomposition) · [长链 DP](#long-chain-dp) · [图博弈](#retrograde-game)
 4. [数学与数论](#4-数学与数论)
+   - [卷积选型、NTT、FFT、循环相关、组合数变换、FWT、凸/凹卷积](#convolution)
 5. [字符串算法](#5-字符串算法)
 6. [动态规划](#6-动态规划)
 7. [计算几何](#7-计算几何)
@@ -64,6 +67,26 @@
 | 凸包（Graham Scan）        | O(N log N)                        | O(N)           | 最小凸多边形       |
 | 最近点对                   | O(N log N)                        | O(N)           | 平面最近两点       |
 | 点在多边形内               | O(N)                              | O(1)           | 射线法             |
+
+### 南京站备赛补充索引
+
+按已核对南京赛题中的通用算法补齐，优先准备能复用的状态维护、卷积变形和树图结构。2022–2025 官方题解署名 SUA 命题组；**截至 2026-10-21，尚未核实 2026 南京站命题团队**，以下是历史备赛依据，不是今年题目的预测，也不表示已覆盖历年全部赛题。
+
+| 模板位置 | 赛题依据 / 用途 | 使用边界 |
+| -------- | --------------- | -------- |
+| [区间多层 DSU](#range-dsu) | 等长区间逐点等价约束，基础扩展 | 对应位置合并，不是区间内全连通 |
+| [掩码分层 DSU](#and-path-dsu) | 2025 F *Bitwise And Path* | 小位宽、无向图、只加边 |
+| [Segment Tree Beats](#segment-tree-beats) | 2020 J *Just Another Game of Stones* | 提供 chmax/sum/min；原题还需异或与位计数 |
+| [点双与圆方森林](#block-cut-forest) | 2025 J *Trajan Algorithm* 的点双分析 | 支持重边、非连通；递归栈最坏 O(N) |
+| [普通 / 循环 / 组合数卷积](#convolution) | 2025 M *Many Convex Polygons* | 模意义；区分相关下标方向 |
+| [FFT / FWT](#convolution) | 实数、XOR/AND/OR 卷积，基础扩展 | 浮点精度、位掩码下标需分别判断 |
+| [凸 / 凹序列卷积](#convolution) | 2022 H *Factories Once More*、2023 D *Red Black Tree* | 双方均须满足对应凸/凹性 |
+| [函数图分解](#functional-graph) | 2024 A 的状态图分解 | 每点恰一条出边，不是任意有向图 |
+| [点分治骨架](#centroid-decomposition) | 2024 G *Binary Tree* 的重心缩小思路 | 建重心树；原题询问策略另写 |
+| [长链 DP](#long-chain-dp) | 2025 E *Cyan White Tree* 的按高度合并 | 提供深度计数例子；原题状态另写 |
+| [有环图博弈倒推](#retrograde-game) | 2025 K *Xiangqi* 的一般解法 | 状态需包含行动方，终局规则须匹配 |
+
+出处：[2020 官方题面](https://codeforces.com/gym/102992/attachments/download/20230/contest-en.pdf)、[2022 官方题解](https://qoj.ac/files/ucup/tutorials/tutorials-1-0.pdf)、[2023 官方题解](https://icpcarchive.github.io/Asia%20East%20Continent%20Contests/Nanjing/2023%20Asia%20Nanjing%20Regional%20Contest/solution.pdf)、[2024 官方题解](https://sua.ac/wiki/2024-icpc-nanjing/tutorial-sketch-zh.pdf)、[2025 官方题解](https://contest.ucup.ac/download.php?id=2581&r=2&type=attachments)。这次重点核对了上述题目的方法，没有为只需题目特定推导的构造、贪心逐一建立模板。
 
 ### 常用类型定义与工具 (Common Typedefs and Utilities)
 
@@ -900,7 +923,7 @@ ll xmax = ternary_search_max_int(0, 10);            // = 16
 - **浮点精度**：优先固定迭代次数，而非比较 `r - l < EPS`。
 - **求最小 vs 最大**：互换比较符号，或对 `f` 取负后复用求最大版本。
 
-#### 4. __int128 输入输出
+#### 4. \_\_int128 输入输出
 
 ```cpp
 // 128 位整数的读写（标准库不支持 cin/cout）
@@ -1515,6 +1538,124 @@ struct MatrixSeg {
 };
 ```
 
+<a id="segment-tree-beats"></a>
+
+#### Segment Tree Beats：区间取较大值 + 区间和 / 最小值
+
+对区间执行 `a[i] = max(a[i], x)`。所有接口使用 **0 下标、半开区间 `[l,r)`**，须满足 `0 <= l <= r <= n`。空区间更新不做事，和为 `0`，最小值为 `INF`；允许空数组。
+
+每个节点维护最小值 `mn`、严格次小值 `second`、最小值出现次数 `count` 和区间和 `sum`。若 `mn < x < second`，只有最小值会改变，可以整段更新；若 `x >= second`，继续递归，不能把不同值合并后的次数直接沿用。
+
+建树 `O(N)`，空间 `O(N)`。仅含此处的单侧 `chmax` 更新时，`Q` 次操作总计 **`O((N+Q) log N)` 均摊**（`N >= 2`），单次更新最坏可达 `O(N)`；单次查询 `O(log N)`。势能可取所有节点“区间不同值数量”的总和：初始 `O(N log N)`；一次更新只有 `O(log N)` 个边界节点可能使势能增加，每个至多增加 `1`；完全覆盖却不能整段处理的节点，更新后至少合并两种旧值，使其不同值数量减少。由此给递归展开收费，不能据此声称任意扩展后的 Beats 都有同样复杂度。
+
+值和区间和均使用 `long long`。`INF = LLONG_MAX` 只作哨兵，初始值与更新阈值必须小于它；须保证 `x-mn`、`(x-mn)*count`、区间和及其更新过程均不溢出。例如 `N <= 2e5`、所有初始值与阈值绝对值不超过 `1e12` 时满足这些数值范围。
+
+```cpp
+#include <algorithm>
+#include <limits>
+#include <vector>
+
+class SegmentTreeBeats {
+public:
+    static constexpr long long INF = std::numeric_limits<long long>::max();
+
+    explicit SegmentTreeBeats(const std::vector<long long>& a)
+        : n_(static_cast<int>(a.size())), tree_(a.empty() ? 1 : 4 * a.size()) {
+        if (n_ > 0) build(1, 0, n_, a);
+    }
+
+    void range_chmax(int l, int r, long long x) {
+        if (l < r) chmax(1, 0, n_, l, r, x);
+    }
+
+    long long range_sum(int l, int r) {
+        return l < r ? query_sum(1, 0, n_, l, r) : 0;
+    }
+
+    long long range_min(int l, int r) {
+        return l < r ? query_min(1, 0, n_, l, r) : INF;
+    }
+
+private:
+    struct Node {
+        long long mn = INF, second = INF, sum = 0;
+        int count = 0;
+    };
+
+    int n_;
+    std::vector<Node> tree_;
+
+    void pull(int p) {
+        const Node& a = tree_[p * 2];
+        const Node& b = tree_[p * 2 + 1];
+        Node& t = tree_[p];
+        t.mn = std::min(a.mn, b.mn);
+        t.second = std::min(a.mn == t.mn ? a.second : a.mn,
+                            b.mn == t.mn ? b.second : b.mn);
+        t.count = (a.mn == t.mn ? a.count : 0) + (b.mn == t.mn ? b.count : 0);
+        t.sum = a.sum + b.sum;
+    }
+
+    void build(int p, int l, int r, const std::vector<long long>& a) {
+        if (r - l == 1) {
+            tree_[p] = {a[l], INF, a[l], 1};
+            return;
+        }
+        const int m = l + (r - l) / 2;
+        build(p * 2, l, m, a);
+        build(p * 2 + 1, m, r, a);
+        pull(p);
+    }
+
+    // 调用时保证 mn < x < second，只抬高当前最小值这一组。
+    void apply(int p, long long x) {
+        Node& t = tree_[p];
+        t.sum += (x - t.mn) * t.count;
+        t.mn = x;
+    }
+
+    void push(int p) {
+        // 父节点的 mn 就是尚未传给子节点的下界，无须另设懒标记。
+        for (int child : {p * 2, p * 2 + 1}) {
+            if (tree_[child].mn < tree_[p].mn) apply(child, tree_[p].mn);
+        }
+    }
+
+    void chmax(int p, int l, int r, int ql, int qr, long long x) {
+        if (qr <= l || r <= ql || x <= tree_[p].mn) return;
+        if (ql <= l && r <= qr && x < tree_[p].second) {
+            apply(p, x);
+            return;
+        }
+        push(p);
+        const int m = l + (r - l) / 2;
+        chmax(p * 2, l, m, ql, qr, x);
+        chmax(p * 2 + 1, m, r, ql, qr, x);
+        pull(p);
+    }
+
+    long long query_sum(int p, int l, int r, int ql, int qr) {
+        if (qr <= l || r <= ql) return 0;
+        if (ql <= l && r <= qr) return tree_[p].sum;
+        push(p);
+        const int m = l + (r - l) / 2;
+        return query_sum(p * 2, l, m, ql, qr)
+             + query_sum(p * 2 + 1, m, r, ql, qr);
+    }
+
+    long long query_min(int p, int l, int r, int ql, int qr) {
+        if (qr <= l || r <= ql) return INF;
+        if (ql <= l && r <= qr) return tree_[p].mn;
+        push(p);
+        const int m = l + (r - l) / 2;
+        return std::min(query_min(p * 2, l, m, ql, qr),
+                        query_min(p * 2 + 1, m, r, ql, qr));
+    }
+};
+```
+
+**对应赛题**：2020 南京站 J — *Just Another Game of Stones* 使用区间 `chmax` 的维护套路。但原题还需要区间异或和、各二进制位的 `1` 个数来计算 Nim 必胜首步数；这里的 `sum` 模板不能直接解决完整 J 题。[Codeforces Gym 原题面](https://codeforces.com/gym/102992/problem/J) · [官方题面 PDF，第 12 页](https://codeforces.com/gym/102992/attachments/download/20230/contest-en.pdf)。
+
 ### 2.4 ST 表 (Sparse Table)
 
 静态区间最小值/最大值/gcd 查询 O(1)。建表 O(N log N)。不支持修改。
@@ -1677,6 +1818,179 @@ struct DSU_Rollback {
 };
 ```
 
+<a id="range-dsu"></a>
+
+#### 2.5.1 多层并查集：等长区间逐点合并 (Range Union DSU)
+
+`merge_range(a, b, len)` 加入 `a+i` 与 `b+i` 等价的约束（`0 <= i < len`），即合并两个左闭右开区间的**对应位置**。它不是把区间内所有点合成一个集合。统一 0-index，允许区间重叠、与自身合并和 `len=0`；空区间起点可等于 `N`。只增加等价关系，不支持删除或撤销。
+
+第 `k` 层的节点 `i` 表示区间 `[i, i+2^k)`；两个区间节点首次合并时，将等价约束递归传给左右两半。任意等长区间可由首尾两段长度 `2^floor(log2(len))` 的块覆盖，重叠部分重复合并不影响结果。因此每次约束只需两次顶层合并，而所有层的成功合并总计 `O(N log(N+1))` 次。
+
+- 建表时间、空间：`O(N log(N+1))`；递归栈深度 `O(log(N+1))`。
+- `Q` 次区间合并的总时间：`O((N log(N+1) + Q) α(N))`。这包含向下传播，不能把单次区间合并视为 `O(α(N))`。
+- `find`、`same`、`size` 均摊 `O(α(N))`，`components` 为 `O(1)`。
+
+```cpp
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+struct RangeDSU {
+    int n, comps;
+    std::vector<int> lg;
+    std::vector<std::vector<int>> e;
+
+    explicit RangeDSU(int n_) : n(n_), comps(n_) {
+        assert(n >= 0);
+        lg.assign(n + 1, 0);
+        for (int i = 2; i <= n; ++i) lg[i] = lg[i / 2] + 1;
+        for (int k = 0; (1LL << k) <= n; ++k) {
+            e.emplace_back(n - (1 << k) + 1, -1);
+        }
+    }
+
+    // 对应合并 [a, a+len) 与 [b, b+len)。允许 len=0。
+    void merge_range(int a, int b, int len) {
+        assert(0 <= len && len <= n);
+        assert(0 <= a && a <= n - len && 0 <= b && b <= n - len);
+        if (len == 0 || a == b) return;
+        int k = lg[len], block = 1 << k;
+        merge_block(k, a, b);
+        if (len != block) merge_block(k, a + len - block, b + len - block);
+    }
+
+    int find(int x) {
+        assert(0 <= x && x < n);
+        return find_layer(0, x);
+    }
+
+    bool same(int a, int b) { return find(a) == find(b); }
+    int size(int x) { return -e[0][find(x)]; }
+    int components() const { return comps; }
+
+private:
+    int find_layer(int k, int x) {
+        int root = x;
+        while (e[k][root] >= 0) root = e[k][root];
+        while (x != root) {
+            int next = e[k][x];
+            e[k][x] = root;
+            x = next;
+        }
+        return root;
+    }
+
+    void merge_block(int k, int a, int b) {
+        int ra = find_layer(k, a), rb = find_layer(k, b);
+        if (ra == rb) return;  // 已传播过这两个区间的等价关系
+        if (e[k][ra] > e[k][rb]) std::swap(ra, rb);
+        e[k][ra] += e[k][rb];
+        e[k][rb] = ra;
+        if (k == 0) {
+            --comps;
+            return;
+        }
+        int half = 1 << (k - 1);
+        merge_block(k - 1, a, b);
+        merge_block(k - 1, a + half, b + half);
+    }
+};
+
+// RangeDSU dsu(8);
+// dsu.merge_range(0, 3, 4);  // 0~3、1~4、2~5、3~6
+// dsu.same(0, 6);           // true，传递闭包得到 {0,3,6}
+// dsu.size(0);              // 3
+// dsu.components();        // 4
+// dsu.merge_range(8, 8, 0); // 空区间，无影响
+```
+
+<a id="and-path-dsu"></a>
+
+#### 2.5.2 多层并查集：最大路径按位与 (Bitwise AND Path DSU)
+
+适用于**仅加边的无向图**，边权为 `B` 位非负整数（`0 <= w < 2^B`）。掩码 `mask` 对应一份并查集，只维护满足 `(w & mask) == mask` 的边。这表示路径上每条边都包含 `mask` 的全部置位，不能替换成普通数值比较 `w >= mask`，也不是按位或阈值问题。
+
+加边时从边权 `w` 出发，递归去掉一个置位，更新其所有子掩码。如果某层两端已经连通，其所有子掩码层也已连通，可以停止这条递归。询问时从高位到低位贪心尝试加入答案；先用 `mask=0` 检查是否连通。不可达返回 `-1`；本模板约定 `u==v` 允许空路径，其 AND 为全 `1`，返回 `2^B-1`。
+
+- 建表时间、空间：`O(N 2^B)`，因此只适合小 `B`；例如 `N=1000, B=12`，32 位 `int` 的核心表约 `15.6 MiB`。
+- `E` 次加边与 `K` 次询问总时间：`O((N B 2^B + E + K B) α(N))`，其中 `B>=1`。每层最多成功合并 `N-1` 次，每次成功合并最多产生 `B` 次递归检查；重复加边也至少有一次检查，因此保留 `E` 项。
+- 若 `Q` 表示加边和询问的总操作数，可写为 `O((N B 2^B + Q B) α(N))`；单次 `max_and` 均摊 `O(B α(N))`。不支持删边或撤销。
+
+思路对应 [2025 ICPC 南京区域赛官方题解 F. Bitwise And Path，第 5 页](https://contest.ucup.ac/download.php?id=2581&r=2&type=attachments)。
+
+```cpp
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+struct BitwiseAndDSU {
+    int n, bits, masks;
+    std::vector<std::vector<int>> e;
+
+    BitwiseAndDSU(int n_, int bits_) : n(n_), bits(bits_) {
+        assert(n >= 0 && 1 <= bits && bits < 31);
+        masks = 1 << bits;
+        e.assign(masks, std::vector<int>(n, -1));
+    }
+
+    void add_edge(int u, int v, int weight) {
+        assert(0 <= u && u < n && 0 <= v && v < n);
+        assert(0 <= weight && weight < masks);
+        merge_submasks(weight, u, v);
+    }
+
+    // mask 的全部置位，能否同时出现在某条 u-v 路径的 AND 中。
+    bool same(int mask, int u, int v) {
+        assert(0 <= mask && mask < masks);
+        assert(0 <= u && u < n && 0 <= v && v < n);
+        return find(mask, u) == find(mask, v);
+    }
+
+    int max_and(int u, int v) {
+        if (!same(0, u, v)) return -1;
+        int answer = 0;
+        for (int bit = bits - 1; bit >= 0; --bit) {
+            int candidate = answer | (1 << bit);
+            if (same(candidate, u, v)) answer = candidate;
+        }
+        return answer;  // u==v 时返回 masks-1（允许空路径）
+    }
+
+private:
+    int find(int mask, int x) {
+        int root = x;
+        while (e[mask][root] >= 0) root = e[mask][root];
+        while (x != root) {
+            int next = e[mask][x];
+            e[mask][x] = root;
+            x = next;
+        }
+        return root;
+    }
+
+    void merge_submasks(int mask, int u, int v) {
+        int ru = find(mask, u), rv = find(mask, v);
+        if (ru == rv) return;  // 更低的子掩码也已连通
+        if (e[mask][ru] > e[mask][rv]) std::swap(ru, rv);
+        e[mask][ru] += e[mask][rv];
+        e[mask][rv] = ru;
+        for (int remaining = mask; remaining; remaining &= remaining - 1) {
+            int bit = remaining & -remaining;
+            merge_submasks(mask ^ bit, u, v);
+        }
+    }
+};
+
+// BitwiseAndDSU dsu(4, 4);
+// dsu.add_edge(0, 1, 14);   // 1110
+// dsu.add_edge(1, 2, 11);   // 1011
+// dsu.max_and(0, 2);       // 10，即 1110 & 1011
+// dsu.add_edge(0, 2, 12);   // 1100
+// dsu.max_and(0, 2);       // 12，直接走新边更优
+// dsu.max_and(0, 3);       // -1，尚未连通
+// dsu.max_and(2, 2);       // 15，约定空路径的 AND 为全 1
+```
+
 ### 2.6 单调栈与单调队列 (Monotonic Stack & Monotonic Queue)
 
 用于解决下一个/上一个更大/更小元素问题以及滑动窗口最值。时间复杂度 O(N)。
@@ -1738,6 +2052,7 @@ ll max_rectangle_histogram(const vi& heights) {
 ```
 
 ### 2.7 字典树 (Trie / Prefix Tree)
+
 插入和查找字符串均为 O(L)，其中 L 为字符串长度。支持前缀查询。
 
 ```cpp
@@ -1847,6 +2162,7 @@ struct BinaryTrie {
 ```
 
 ### 2.8 有序/无序集合的自定义策略 (Ordered / Hash Set with Custom Policy)
+
 ```cpp
 // ---- 自定义哈希（用于 unordered 容器）----
 // 防止在 Codeforces 等平台上被反哈希攻击导致 TLE
@@ -1877,6 +2193,7 @@ struct custom_hash {
 ```
 
 ### 2.9 笛卡尔树 (Cartesian Tree)
+
 **English**: Cartesian Tree | **Chinese**: 笛卡尔树
 
 数组 $a$ 的笛卡尔树：中序遍历为原下标序，且满足堆性质（如小根堆：节点值 $\le$ 子树值）。单调栈建树 O(N)。常用于 RMQ 转 LCA、构造最小生成树等。
@@ -1905,6 +2222,7 @@ vi cartesian_tree(const vi& a) {
 ```
 
 ### 2.10 可并堆 / 左偏树 (Leftist Heap / Mergeable Heap)
+
 **English**: Leftist Heap | **Chinese**: 左偏树 / 可并堆
 
 支持 `merge` 为 O(log N) 的堆，适合需要合并多个堆的场景（如树上启发式合并堆、k 短路）。基于 `dist`（到最近空孩子的距离）维护左偏性质。
@@ -1938,6 +2256,7 @@ struct LeftistHeap {
 ```
 
 ### 2.11 可持久化数组 (Persistent Array / Persistent Segment Tree)
+
 **English**: Persistent Array | **Chinese**: 可持久化数组 / 可持久化线段树
 
 支持单点修改并保留历史版本，每次修改 O(log N) 新增节点。是主席树、可持久化并查集、可持久化 Trie 的基础。
@@ -1989,6 +2308,7 @@ struct PersistentArray {
 ```
 
 ### 2.12 树套树（线段树套平衡树 / 树状数组套线段树）
+
 **English**: Tree-in-Tree (Segment Tree over Balanced BST) | **Chinese**: 树套树
 
 外层树维护区间，内层树维护该区间内的有序值。支持区间内排名、区间第 k 小、区间前驱后继等动态操作。
@@ -2034,6 +2354,7 @@ struct BITSegTree {
 ```
 
 ### 2.13 可持久化 Trie（Persistent Trie）
+
 **English**: Persistent Trie | **Chinese**: 可持久化字典树
 
 支持保留历史版本的 Trie，常用于区间最大异或对、可持久化字符串匹配等。每次插入 O(log V) 新增路径。
@@ -2092,6 +2413,7 @@ struct PersistentTrie {
 ```
 
 ### 2.14 替罪羊树 (Scapegoat Tree)
+
 **English**: Scapegoat Tree | **Chinese**: 替罪羊树
 
 自平衡 BST，通过"重构"而非旋转维持平衡。插入/删除均摊 O(log N)，实现简单、常数小，支持按 rank 查询。
@@ -2499,6 +2821,7 @@ void floyd_with_path(vvll& dist, vvi& nxt, int n) {
 ```
 
 ### 3.6 Minimum Spanning Tree（最小生成树）
+
 **English**: Minimum Spanning Tree (Kruskal / Prim) | **Chinese**: 最小生成树（克鲁斯卡尔算法 / 普里姆算法）
 
 求连接所有节点的最小边权树。
@@ -2558,6 +2881,7 @@ ll prim(int n, const vector<vector<pii>>& adj) {
 ```
 
 ### 3.7 Topological Sort & Kahn's Algorithm（拓扑排序）
+
 **English**: Topological Sort | **Chinese**: 拓扑排序
 
 DAG 顶点的线性排序。复杂度 O(V+E)。
@@ -2608,6 +2932,7 @@ void dp_on_dag(int n, const vvi& adj) {
 ```
 
 ### 3.8 Strongly Connected Components（强连通分量）
+
 **English**: SCC (Tarjan / Kosaraju) | **Chinese**: 强连通分量
 
 将有向图分解为 SCC，复杂度 O(V+E)。缩点后的图（condensation DAG）是无环的。
@@ -2728,6 +3053,7 @@ struct SCC {
 **关键细节**：回边更新 `low[u]` 时必须用 `dfn[v]`（不是 `low[v]`）。原因：`low[v]` 可能来自 v 所在 SCC 的某个更早祖先，若错误地用 `low[v]` 更新，会导致跨 SCC 边也被纳入同一个 SCC，使 SCC 划分错误。
 
 ### 3.9 Bridges & Articulation Points（桥与割点）
+
 **English**: Bridges & Articulation Points | **Chinese**: 桥 / 割点 / 无向图双连通分量
 
 在无向图中找出所有桥和割点。使用 DFS low-link 值，复杂度 O(V+E)。
@@ -2799,7 +3125,104 @@ struct FindArtPoints {
 };
 ```
 
+<a id="block-cut-forest"></a>
+
+#### 3.9.1 点双连通分量与圆方森林（Block-cut Forest）
+
+桥、割点之外，还经常需要知道哪些点属于同一个点双连通分量。Tarjan 在 `low[v] >= dfn[u]` 时将以 `v` 开始的一段 DFS 栈弹出，连同 `u` 形成一个点双块。
+
+- 输入为无向图，点编号 `[0, n)`；支持非连通图、平行边，不支持自环。父边按边编号跳过，不能把所有指向父点的边都跳过。
+- `blocks[i]` 保存第 `i` 个块内的原点编号。约定桥单独形成一个二点块，孤点形成一个单点块；每个块内没有重复点。
+- `tree` 是圆方森林：原点为 `[0, n)`，第 `i` 个块对应方点 `n+i`；原点与其所属块连边。非割点也保留，通常是叶子；孤点与自己的单点块连边。
+- `is_cut[u]` 表示删除原点 `u` 后，原图连通分量数量是否增加。可在圆方森林上继续接 LCA、树链剖分等模板。
+- `build()` 的时间、空间均为 `O(n+m)`；修改边后须重新调用。递归深度最坏 `O(n)`，长链大图要留意运行环境的栈空间。
+
+```cpp
+#include <algorithm>
+#include <utility>
+#include <vector>
+
+// 无向无自环图；点编号 [0, n)，允许重边和非连通图。
+struct BlockCutForest {
+    int n;
+    std::vector<std::vector<std::pair<int, int>>> adj;
+    std::vector<std::vector<int>> blocks, tree;
+    std::vector<bool> is_cut;
+
+    explicit BlockCutForest(int n) : n(n), adj(n), is_cut(n, false) {}
+
+    void add_edge(int u, int v) {
+        adj[u].emplace_back(v, edge_count);
+        adj[v].emplace_back(u, edge_count++);
+    }
+
+    void build() {
+        timer = 0;
+        dfn.assign(n, 0);
+        low.assign(n, 0);
+        is_cut.assign(n, false);
+        vertices.clear();
+        blocks.clear();
+        for (int u = 0; u < n; ++u) {
+            if (dfn[u]) continue;
+            if (adj[u].empty()) {
+                dfn[u] = low[u] = ++timer;
+                blocks.push_back({u});  // 孤点也保留为一个单点块。
+            } else {
+                dfs(u, -1);
+                vertices.pop_back();  // 该连通分量只剩 DFS 根尚未出栈。
+            }
+        }
+        tree.assign(n + blocks.size(), {});
+        for (int i = 0; i < static_cast<int>(blocks.size()); ++i) {
+            const int block_node = n + i;
+            for (int u : blocks[i]) {
+                tree[u].push_back(block_node);
+                tree[block_node].push_back(u);
+            }
+        }
+    }
+
+private:
+    int edge_count = 0, timer = 0;
+    std::vector<int> dfn, low, vertices;
+
+    // 递归深度最坏 O(n)，长链大图要留意运行环境的栈空间。
+    void dfs(int u, int parent_edge) {
+        dfn[u] = low[u] = ++timer;
+        vertices.push_back(u);
+        int children = 0;
+        for (auto [v, id] : adj[u]) {
+            if (id == parent_edge) continue;  // 只跳父边，不能跳所有指向父点的边。
+            if (!dfn[v]) {
+                ++children;
+                dfs(v, id);
+                low[u] = std::min(low[u], low[v]);
+                if (low[v] >= dfn[u]) {
+                    if (parent_edge != -1) is_cut[u] = true;
+                    blocks.push_back({u});
+                    int x;
+                    do {
+                        x = vertices.back();
+                        vertices.pop_back();
+                        blocks.back().push_back(x);
+                    } while (x != v);
+                }
+            } else {
+                low[u] = std::min(low[u], dfn[v]);
+            }
+        }
+        if (parent_edge == -1) is_cut[u] = (children > 1);
+    }
+};
+```
+
+用法：`BlockCutForest bc(n);`，逐条 `bc.add_edge(u, v);`，最后 `bc.build();`。块的顺序由 DFS 决定，不保证按编号排序。
+
+赛事参考：2025 南京 J「Trajan Algorithm」的[官方题解](https://contest.ucup.ac/download.php?id=2581&r=2&type=attachments)第 20–21 页直接使用点双连通分量分析割点；圆方森林是本模板在块分解之上提供的通用表示。
+
 ### 3.10 Lowest Common Ancestor（最近公共祖先）
+
 **English**: LCA (Binary Lifting) | **Chinese**: 最近公共祖先（倍增法）
 
 预处理 O(N log N)，每次 LCA 查询 O(log N)。同时支持 k 级祖先查询和路径最值查询。
@@ -2900,6 +3323,7 @@ struct LCA {
 ```
 
 ### 3.11 Heavy-Light Decomposition（树链剖分 / 轻重链剖分）
+
 **English**: Heavy-Light Decomposition (HLD) | **Chinese**: 树链剖分 / 轻重链剖分
 
 将树分解为重路径，支持路径查询与更新，复杂度 O(log^2 N)。通常配合线段树使用。
@@ -3123,6 +3547,7 @@ struct HLD_Comprehensive {
 - 配合 `SegTreeIter`（迭代线段树）可获得更快常数
 
 ### 3.12 Euler Tour & Subtree Queries（欧拉序 / DFS 序）
+
 **English**: Euler Tour (Flattening Tree to Array) | **Chinese**: 欧拉序 / DFS 序
 
 把树映射到数组上，使得每个子树对应一个连续区间。O(N) 预处理。
@@ -3157,6 +3582,7 @@ struct EulerTour {
 ```
 
 ### 3.13 Bipartite Checking & Coloring（二分图检测与染色）
+
 **English**: Bipartite Graph | **Chinese**: 二分图检测 / 二染色
 
 判断图是否为二分图（可二染色）。复杂度 O(V+E)。
@@ -3187,6 +3613,7 @@ vi bipartite_color(int n, const vvi& adj) {
 ```
 
 ### 3.14 Cycle Detection（环检测）
+
 **English**: Cycle Detection | **Chinese**: 环检测
 
 ```cpp
@@ -3217,6 +3644,7 @@ bool has_cycle_directed(int u, const vvi& adj, vi& state) {
 ```
 
 ### 3.15 Tree Diameter（树的直径）
+
 **English**: Tree Diameter | **Chinese**: 树的直径
 
 ```cpp
@@ -3253,6 +3681,7 @@ int tree_diameter(const vvi& adj) {
 ```
 
 ### 3.16 Topological K-th Path / K 短路
+
 **English**: K Shortest Paths | **Chinese**: K 短路
 
 对于非负权图，Dijkstra 变体为每个节点维护 K 条最优距离。
@@ -3289,6 +3718,7 @@ vll k_shortest_walks(int src, int dst, int k, int n, const vector<vector<pii>>& 
 ```
 
 ### 3.17 Virtual Tree（虚树）
+
 **English**: Virtual Tree | **Chinese**: 虚树
 
 从 K 个关键节点的子集构建辅助树（保留 LCA 关系）。虚树总节点数 O(K)。
@@ -3318,6 +3748,7 @@ vector<pii> build_virtual_tree(vi nodes, LCA& lca, EulerTour& et) {
 ```
 
 ### 3.18 2-SAT（2-SAT 问题）
+
 **English**: 2-SAT | **Chinese**: 2-SAT 问题 / 二元可满足性问题
 
 判断布尔变量能否满足一个析取范式（CNF），其中每个子句恰含两个文字。复杂度 O(V+E)，通过 SCC 求解。
@@ -3395,6 +3826,7 @@ struct TwoSAT {
 - SCC 回边更新已确认使用 `dfn[y]`（非 `low[y]`），两版代码均正确
 
 ### 3.19 Hall's Marriage Theorem（霍尔婚配定理）
+
 **English**: Hall's Marriage Theorem | **Chinese**: 霍尔婚配定理 / 霍尔定理
 
 二分图 $G=(L\cup R,E)$ 存在覆盖 $L$ 的匹配，当且仅当对所有 $S\subseteq L$ 有 $|N(S)|\ge|S|$，
@@ -3417,6 +3849,250 @@ bool check_hall(vi b) {
 
 > 充分性证明：若条件成立，排序后贪心依次将第 $i$ 小的元素分配给第 $i$ 个位置即可。
 > 无额外约束时满足条件的 $n$ 元集合个数为 Catalan 数 $C_n$。
+
+<a id="functional-graph"></a>
+
+### 3.20 函数图分解 (Functional Graph Decomposition)
+
+每个点恰有一条出边 `to[u]` 的有向图，每个弱连通分量恰有一个有向环，环外是指向环的树。先剥去入度为零的点，再枚举环，最后按剥离顺序倒序传递信息。时间、空间均 O(N)，无递归；允许自环、多个分量和空图。它不等同于一般无向基环图。
+
+`component[u]` 为最终到达的环编号；`entry[u]` 为首次到达的环点，`distance[u]` 为到环步数；仅环点的 `cycle_id`、`position` 有效，非环点为 `-1`。`cycles[id]` 按出边方向存储环，环上跳步可直接取模，树上大步跳转需另接倍增。
+
+```cpp
+#include <cassert>
+#include <vector>
+
+struct FunctionalGraph {
+    std::vector<int> component, entry, distance, cycle_id, position;
+    std::vector<std::vector<int>> cycles;
+
+    explicit FunctionalGraph(const std::vector<int>& to) {
+        int n = static_cast<int>(to.size());
+        component.assign(n, -1); entry.assign(n, -1); distance.assign(n, 0);
+        cycle_id.assign(n, -1); position.assign(n, -1);
+        std::vector<int> indegree(n, 0), order;
+        for (int v : to) {
+            assert(0 <= v && v < n);
+            ++indegree[v];
+        }
+        for (int u = 0; u < n; ++u) if (indegree[u] == 0) order.push_back(u);
+        for (int head = 0; head < static_cast<int>(order.size()); ++head) {
+            int v = to[order[head]];
+            if (--indegree[v] == 0) order.push_back(v);
+        }
+        for (int s = 0; s < n; ++s) {
+            if (indegree[s] == 0 || component[s] != -1) continue;
+            int id = static_cast<int>(cycles.size()), u = s;
+            cycles.emplace_back();
+            do {
+                component[u] = cycle_id[u] = id;
+                entry[u] = u;
+                position[u] = static_cast<int>(cycles.back().size());
+                cycles.back().push_back(u);
+                u = to[u];
+            } while (u != s);
+        }
+        for (int i = static_cast<int>(order.size()) - 1; i >= 0; --i) {
+            int u = order[i], v = to[u];
+            component[u] = component[v];
+            entry[u] = entry[v];
+            distance[u] = distance[v] + 1;
+        }
+    }
+};
+```
+
+例如 `FunctionalGraph fg({1, 2, 1, 2});` 中，环为 `1 -> 2 -> 1`，点 `0` 的入环点为 `1`、距离为 `1`。南京 2024 A 的状态转移图可使用此类分解；原题还需处理网格状态与多步转移。
+
+<a id="centroid-decomposition"></a>
+
+### 3.21 点分治骨架：迭代找重心，建立重心树
+
+输入为 `0..N-1` 编号的无向树邻接表，`N >= 1`。构造 `CentroidDecomposition cd(adj)` 后，`cd.centroid_parent[v]` 为点 `v` 在重心树上的父亲，唯一根的父亲为 `-1`。不修改输入邻接表。
+
+每次收集当前未删除组件，倒序计算子树大小，再找删除后最大组件最小的点。组件遍历全用迭代，原树为长链时不会产生线性递归栈；只有点分治本身递归，每层组件大小至多减半，深度 `O(log N)`。总时间 `O(N log N)`，辅助空间 `O(N)`。这只是重心树构建骨架，具体计数逻辑应放在标记重心删除之前。
+
+```cpp
+#include <algorithm>
+#include <vector>
+
+class CentroidDecomposition {
+public:
+    std::vector<int> centroid_parent;
+
+    explicit CentroidDecomposition(const std::vector<std::vector<int>>& adj)
+        : centroid_parent(adj.size(), -1), subtree_size_(adj.size()),
+          work_parent_(adj.size()), blocked_(adj.size(), false) {
+        order_.reserve(adj.size());
+        decompose(adj, 0, -1);
+    }
+
+private:
+    std::vector<int> subtree_size_, work_parent_, order_;
+    std::vector<unsigned char> blocked_;
+
+    int find_centroid(const std::vector<std::vector<int>>& adj, int start) {
+        order_.clear();
+        order_.push_back(start);
+        work_parent_[start] = -1;
+        for (int i = 0; i < static_cast<int>(order_.size()); ++i) {
+            const int v = order_[i];
+            subtree_size_[v] = 1;
+            for (int u : adj[v]) {
+                if (blocked_[u] || u == work_parent_[v]) continue;
+                work_parent_[u] = v;
+                order_.push_back(u);
+            }
+        }
+        for (int i = static_cast<int>(order_.size()) - 1; i >= 0; --i) {
+            const int v = order_[i];
+            if (work_parent_[v] != -1) {
+                subtree_size_[work_parent_[v]] += subtree_size_[v];
+            }
+        }
+
+        const int total = static_cast<int>(order_.size());
+        int centroid = start, best = total;
+        for (int v : order_) {
+            int largest = total - subtree_size_[v];
+            for (int u : adj[v]) {
+                if (!blocked_[u] && work_parent_[u] == v) {
+                    largest = std::max(largest, subtree_size_[u]);
+                }
+            }
+            if (largest < best) {
+                best = largest;
+                centroid = v;
+            }
+        }
+        return centroid;
+    }
+
+    void decompose(const std::vector<std::vector<int>>& adj, int start, int parent) {
+        const int c = find_centroid(adj, start);
+        centroid_parent[c] = parent;
+
+        // 在这里处理 c 与当前未 blocked 的组件；跨子树组合计数时，
+        // 逐棵子树先查询、后加入，避免把同一子树内的路径重复计入。
+        // 若遍历整个组件，要另写迭代遍历；重心树父亲不等于原树父亲。
+
+        blocked_[c] = true;
+        for (int u : adj[c]) {
+            if (!blocked_[u]) decompose(adj, u, c);
+        }
+    }
+};
+```
+
+**对应思路**：2024 南京站 G — *Binary Tree* 的[官方题解第 8–9 页](https://sua.ac/wiki/2024-icpc-nanjing/tutorial-sketch-zh.pdf#page=8)使用重心把候选组件递归缩小。该题为交互题，还需按重心度数设计询问及更新候选集合；本骨架只建立重心树，不能直接解决完整原题。
+
+
+<a id="long-chain-dp"></a>
+
+### 3.22 长链剖分与按深度 DP (Long-chain Decomposition)
+
+重儿子按**子树高度**选择，与 3.11 按子树大小选择的树链剖分不同。按深度维护数组时，重儿子的数组可以作为父亲数组向后偏移一格，轻儿子逐项合并。
+
+下面给出可直接使用的例子：返回每个点子树中出现次数最多的相对深度，并列取最小深度。输入为非空无向树，点编号 `[0,n)`，`root` 为指定根。时间、空间均 O(N)，全程迭代，长链不依赖递归栈。根和每个轻链头分配其高度个槽位，这些高度之和恰为 N；轻儿子数组合并的总长度也是 O(N)。最终只保存每点答案，工作数组会被祖先复用，不保留所有子树的独立计数表。
+
+```cpp
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+std::vector<int> subtree_dominant_depth(const std::vector<std::vector<int>>& adj,
+                                       int root = 0) {
+    int n = static_cast<int>(adj.size());
+    assert(n > 0 && 0 <= root && root < n);
+    std::vector<int> parent(n, -1), order{root}, height(n, 1), heavy(n, -1);
+    for (int i = 0; i < n; ++i) {
+        int u = order[i];
+        for (int v : adj[u]) if (v != parent[u]) {
+            parent[v] = u;
+            order.push_back(v);
+        }
+    }
+    for (int i = n - 1; i >= 0; --i) {
+        int u = order[i];
+        for (int v : adj[u]) if (parent[v] == u && height[v] + 1 > height[u]) {
+            height[u] = height[v] + 1;
+            heavy[u] = v;
+        }
+    }
+    std::vector<int> offset(n), count(n, 0), best(n, 0);
+    int used = height[root];
+    for (int u : order) {
+        for (int v : adj[u]) if (parent[v] == u) {
+            if (v == heavy[u]) offset[v] = offset[u] + 1;
+            else {
+                offset[v] = used;
+                used += height[v];
+            }
+        }
+    }
+    assert(used == n);
+    for (int idx = n - 1; idx >= 0; --idx) {
+        int u = order[idx], base = offset[u];
+        count[base] = 1;
+        if (heavy[u] != -1) {
+            best[u] = best[heavy[u]] + 1;
+            if (count[base] >= count[base + best[u]]) best[u] = 0;
+        }
+        for (int v : adj[u]) if (parent[v] == u && v != heavy[u]) {
+            for (int d = 0; d < height[v]; ++d) {
+                int depth = d + 1;
+                count[base + depth] += count[offset[v] + d];
+                if (count[base + depth] > count[base + best[u]] ||
+                    (count[base + depth] == count[base + best[u]] && depth < best[u]))
+                    best[u] = depth;
+            }
+        }
+    }
+    return best;
+}
+```
+
+南京 2025 E 使用长链思想合并按高度变化的 DP，并增加偏移标记和后缀最大值维护；这里提供数组复用与轻链合并的基础例子，不能直接代替该题的状态转移。
+
+<a id="retrograde-game"></a>
+
+### 3.23 有向图博弈：胜 / 负 / 平局 (Retrograde Game Analysis)
+
+适用于有限状态、双方轮流移动同一枚棋子、无法移动者判负的正常玩法。状态图可以有环；双方最优行动下能无限进行的状态标为平局。时间、空间 O(V+E)。不能在有环图上直接套用只适用于 DAG 的 SG 递推。
+
+```cpp
+#include <queue>
+#include <vector>
+
+// 返回 1=当前行动者必胜，-1=必败，0=平局。点编号 [0,n)。
+std::vector<int> directed_game_states(const std::vector<std::vector<int>>& adj) {
+    int n = static_cast<int>(adj.size());
+    std::vector<std::vector<int>> reverse(n);
+    std::vector<int> remaining(n), state(n, 0);
+    std::queue<int> q;
+    for (int u = 0; u < n; ++u) {
+        remaining[u] = static_cast<int>(adj[u].size());
+        for (int v : adj[u]) reverse[v].push_back(u);
+        if (remaining[u] == 0) {
+            state[u] = -1;
+            q.push(u);
+        }
+    }
+    while (!q.empty()) {
+        int v = q.front(); q.pop();
+        for (int u : reverse[v]) {
+            if (state[u] != 0) continue;
+            if (state[v] == -1) state[u] = 1;
+            else if (--remaining[u] == 0) state[u] = -1;
+            if (state[u] != 0) q.push(u);
+        }
+    }
+    return state;
+}
+```
+
+南京 2025 K 的官方题解给出此倒推方法（该题也有更简单的棋盘结论）。若两位玩家的可行动作不同，状态中必须包括轮到谁，并正确设置终局。
+
 
 <h2 id="4-数学与数论">4. 数学与数论</h2>
 
@@ -3717,62 +4393,280 @@ vll berlekamp_massey(const vll& s) {
 // 朴素 O(K^2 log N)；配合 NTT 可做到 O(K log K log N)
 ```
 
-### 4.7 快速傅里叶变换与数论变换 (FFT / NTT)
+<a id="convolution"></a>
 
-**中文名称**：快速傅里叶变换 / 数论变换
+### 4.7 卷积、快速傅里叶变换与数论变换 (Convolution / FFT / NTT)
 
-多项式乘法，O(N log N)。推荐使用 NTT（模 998244353，原根 3），得到精确整数结果。
+先区分下标的合并方式，再选变换；普通 NTT 不能直接替代位运算卷积或 min/max-plus 卷积。
+
+| 目标 | 定义 | 选用模板 |
+| ---- | ---- | -------- |
+| 普通卷积 | $c_k=\sum_{i+j=k}a_i b_j$ | NTT；实数用 FFT |
+| 循环卷积 | $c_k=\sum_{i+j\equiv k\pmod n}a_i b_j$ | 普通卷积后折叠 |
+| 循环相关 / 循环差卷积 | $r_d=\sum_i a_i b_{(i+d)\bmod n}$ | 反转下标后循环卷积 |
+| 组合数加权 | $c_k=\sum_{j\ge k}\binom jk a_j$ | 阶乘加权、反转后 NTT |
+| XOR / AND / OR 卷积 | $c_k=\sum_{i\circ j=k}a_i b_j$ | FWT / 子集或超集变换 |
+| 离散凸 min-plus / 凹 max-plus | $c_k=\min/\max_{i+j=k}(a_i+b_j)$ | 合并有序差分；仅限两输入均满足凸/凹性 |
+
+#### 4.7.1 NTT 与模意义下的普通卷积
+
+固定模数 998244353、原根 3。长度 $L$ 为覆盖结果长度的最小二次幂，必须 $L\le2^{23}$。结果是**模该质数的值**，并非无模整数答案。时间 O(L log L)，额外空间 O(L)。
 
 ```cpp
-// ---- 数论变换 (Number Theoretic Transform) ----
-// MOD = 998244353，原根 = 3
-// 支持最高 2^23 次的多项式（MOD-1 = 2^23 * 7 * 17）
-const int NTT_MOD = 998244353;
-const int NTT_ROOT = 3;
+#include <algorithm>
+#include <cassert>
+#include <vector>
 
-void ntt(vll& a, bool invert) {
-    int n = sz(a);
-    // 位逆序置换（蝴蝶变换）
-    for (int i = 1, j = 0; i < n; i++) {
+constexpr int NTT_MOD = 998244353;
+constexpr int NTT_ROOT = 3;
+
+long long ntt_pow(long long a, long long e) {
+    long long r = 1;
+    for (; e; e >>= 1, a = a * a % NTT_MOD)
+        if (e & 1) r = r * a % NTT_MOD;
+    return r;
+}
+
+// 原地变换：长度为二次幂，元素已归一化至 [0, NTT_MOD)。
+void ntt(std::vector<long long>& a, bool invert) {
+    int n = static_cast<int>(a.size());
+    assert(n > 0 && (n & (n - 1)) == 0 && n <= (1 << 23));
+    for (int i = 1, j = 0; i < n; ++i) {
         int bit = n >> 1;
         for (; j & bit; bit >>= 1) j ^= bit;
         j ^= bit;
-        if (i < j) swap(a[i], a[j]);
+        if (i < j) std::swap(a[i], a[j]);
     }
-
     for (int len = 2; len <= n; len <<= 1) {
-        ll wlen = mod_pow(NTT_ROOT, (NTT_MOD - 1) / len, NTT_MOD);
-        if (invert) wlen = mod_inv(wlen, NTT_MOD);
+        long long root = ntt_pow(NTT_ROOT, (NTT_MOD - 1) / len);
+        if (invert) root = ntt_pow(root, NTT_MOD - 2);
         for (int i = 0; i < n; i += len) {
-            ll w = 1;
-            rep(j, 0, len / 2) {
-                ll u = a[i + j];
-                ll v = a[i + j + len / 2] * w % NTT_MOD;
+            long long w = 1;
+            for (int j = 0; j < len / 2; ++j) {
+                long long u = a[i + j], v = a[i + j + len / 2] * w % NTT_MOD;
                 a[i + j] = (u + v) % NTT_MOD;
                 a[i + j + len / 2] = (u - v + NTT_MOD) % NTT_MOD;
-                w = w * wlen % NTT_MOD;
+                w = w * root % NTT_MOD;
             }
         }
     }
-
     if (invert) {
-        ll inv_n = mod_inv(n, NTT_MOD);
-        for (ll& x : a) x = x * inv_n % NTT_MOD;
+        long long inv_n = ntt_pow(n, NTT_MOD - 2);
+        for (auto& x : a) x = x * inv_n % NTT_MOD;
     }
 }
 
-// 多项式乘法：res = a * b
-vll poly_mul(vll a, vll b) {
+// 输入可含负数；空输入返回空。返回长度恰为原始 |a|+|b|-1。
+std::vector<long long> poly_mul(std::vector<long long> a, std::vector<long long> b) {
+    if (a.empty() || b.empty()) return {};
+    int need = static_cast<int>(a.size() + b.size() - 1);
+    assert(need <= (1 << 23));
     int n = 1;
-    while (n < sz(a) + sz(b) - 1) n <<= 1;
+    while (n < need) n <<= 1;
+    for (auto& x : a) x = (x % NTT_MOD + NTT_MOD) % NTT_MOD;
+    for (auto& x : b) x = (x % NTT_MOD + NTT_MOD) % NTT_MOD;
     a.resize(n); b.resize(n);
     ntt(a, false); ntt(b, false);
-    rep(i, 0, n) a[i] = a[i] * b[i] % NTT_MOD;
+    for (int i = 0; i < n; ++i) a[i] = a[i] * b[i] % NTT_MOD;
     ntt(a, true);
-    a.resize(sz(a) + sz(b) - 1);  // 截取实际长度
+    a.resize(need);  // 必须在补零前保存结果长度
     return a;
 }
 ```
+
+例如 `poly_mul({1, 2}, {3, 4})` 返回 `{3, 10, 8}`。任意模数不能直接替换 `NTT_MOD`；需要匹配原根与可变换长度，或使用多模 NTT + CRT 并证明重建范围足够。
+
+#### 4.7.2 FFT 实数卷积
+
+实数系数卷积，时间 O(L log L)，空间 O(L)。浮点结果有误差；整数四舍五入前需按系数范围和长度评估精度，不能仅因结果能放入 `long long` 就认定精确。
+
+```cpp
+#include <algorithm>
+#include <cassert>
+#include <cmath>
+#include <complex>
+#include <vector>
+
+void fft(std::vector<std::complex<double>>& a, bool invert) {
+    int n = static_cast<int>(a.size());
+    assert(n > 0 && (n & (n - 1)) == 0);
+    for (int i = 1, j = 0; i < n; ++i) {
+        int bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) std::swap(a[i], a[j]);
+    }
+    const double PI = std::acos(-1.0);
+    for (int len = 2; len <= n; len <<= 1) {
+        double angle = 2 * PI / len * (invert ? -1 : 1);
+        std::complex<double> root(std::cos(angle), std::sin(angle));
+        for (int i = 0; i < n; i += len) {
+            std::complex<double> w(1, 0);
+            for (int j = 0; j < len / 2; ++j) {
+                auto u = a[i + j], v = a[i + j + len / 2] * w;
+                a[i + j] = u + v;
+                a[i + j + len / 2] = u - v;
+                w *= root;
+            }
+        }
+    }
+    if (invert) for (auto& x : a) x /= n;
+}
+
+std::vector<double> convolution_real(const std::vector<double>& a,
+                                     const std::vector<double>& b) {
+    if (a.empty() || b.empty()) return {};
+    int need = static_cast<int>(a.size() + b.size() - 1), n = 1;
+    while (n < need) n <<= 1;
+    std::vector<std::complex<double>> fa(n), fb(n);
+    std::copy(a.begin(), a.end(), fa.begin());
+    std::copy(b.begin(), b.end(), fb.begin());
+    fft(fa, false); fft(fb, false);
+    for (int i = 0; i < n; ++i) fa[i] *= fb[i];
+    fft(fa, true);
+    std::vector<double> c(need);
+    for (int i = 0; i < need; ++i) c[i] = fa[i].real();
+    return c;
+}
+```
+
+#### 4.7.3 循环卷积、相关与组合数加权
+
+**依赖 4.7.1 的 `poly_mul`、`ntt_pow`、`NTT_MOD`**。以下每个操作均为 O(L log L) 时间、O(L) 空间；循环操作要求两数组等长。组合数变换要求 $n<998244353$，且卷积长度不超过 NTT 上限。
+
+```cpp
+// 与 4.7.1 一起复制。
+// c[k] = sum_{(i+j)%n=k} a[i]*b[j]：线性卷积后将高次项折回。
+std::vector<long long> cyclic_convolution(const std::vector<long long>& a,
+                                         const std::vector<long long>& b) {
+    assert(a.size() == b.size());
+    if (a.empty()) return {};
+    int n = static_cast<int>(a.size());
+    auto c = poly_mul(a, b);
+    for (int i = n; i < static_cast<int>(c.size()); ++i)
+        c[i - n] = (c[i - n] + c[i]) % NTT_MOD;
+    c.resize(n);
+    return c;
+}
+
+// r[d] = sum_i a[i]*b[(i+d)%n]。注意 d 的方向，不能只反转数组后照抄下标。
+std::vector<long long> cyclic_correlation(const std::vector<long long>& a,
+                                         const std::vector<long long>& b) {
+    assert(a.size() == b.size());
+    if (a.empty()) return {};
+    int n = static_cast<int>(a.size());
+    std::vector<long long> rev(n);
+    for (int i = 0; i < n; ++i) rev[(n - i) % n] = a[i];
+    return cyclic_convolution(rev, b);
+}
+
+// c[k] = sum_{j=k}^{n-1} C(j,k)*a[j]。
+// C(j,k)=j!/(k!*(j-k)!)；把 a[j]*j! 反转后与 1/j! 卷积。
+std::vector<long long> binomial_suffix_transform(const std::vector<long long>& a) {
+    int n = static_cast<int>(a.size());
+    if (n == 0) return {};
+    std::vector<long long> fact(n, 1), invfact(n, 1), rev(n);
+    for (int i = 1; i < n; ++i) fact[i] = fact[i - 1] * i % NTT_MOD;
+    invfact[n - 1] = ntt_pow(fact[n - 1], NTT_MOD - 2);
+    for (int i = n - 1; i > 0; --i) invfact[i - 1] = invfact[i] * i % NTT_MOD;
+    for (int i = 0; i < n; ++i)
+        rev[n - 1 - i] = (a[i] % NTT_MOD + NTT_MOD) % NTT_MOD * fact[i] % NTT_MOD;
+    auto c = poly_mul(rev, invfact);
+    std::vector<long long> ans(n);
+    for (int k = 0; k < n; ++k) ans[k] = c[n - 1 - k] * invfact[k] % NTT_MOD;
+    return ans;
+}
+```
+
+南京站应用：2025 M *Many Convex Polygons* 先求 $f_d=\sum_i(x_i y_{i+d}-y_i x_{i+d})$（下标循环），可用两次 `cyclic_correlation` 相减；随后令 $a_j=f_{n-1-j}$，用组合数变换取得 `ans[k] = transform(a)[k-2]`。求多边形答案时只使用 $1\le d\le n-1$，设 `f[0]=0`，并保持模意义归一化。
+
+#### 4.7.4 位运算卷积 (FWT: XOR / AND / OR)
+
+这里的下标是**位掩码**，不是整数相加。把两数组补到覆盖最大下标的最小二次幂 $L$，结果长度为 $L$。时间 O(L log L)，空间 O(L)，固定模 998244353。XOR 逆变换需要除以 $L$；AND / OR 使用加减逆变换。不要把 OR 卷积误当成要求两集合不交的子集卷积。
+
+```cpp
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+enum class BitwiseOp { Xor, And, Or };
+constexpr long long FWT_MOD = 998244353;
+
+void fwt(std::vector<long long>& a, BitwiseOp op, bool invert) {
+    int n = static_cast<int>(a.size());
+    assert(n > 0 && (n & (n - 1)) == 0);
+    for (int step = 1; step < n; step <<= 1) {
+        for (int i = 0; i < n; i += step * 2) {
+            for (int j = 0; j < step; ++j) {
+                long long u = a[i + j], v = a[i + j + step];
+                if (op == BitwiseOp::Xor) {
+                    a[i + j] = (u + v) % FWT_MOD;
+                    a[i + j + step] = (u - v + FWT_MOD) % FWT_MOD;
+                } else if (op == BitwiseOp::Or) {
+                    a[i + j + step] = (v + (invert ? FWT_MOD - u : u)) % FWT_MOD;
+                } else {
+                    a[i + j] = (u + (invert ? FWT_MOD - v : v)) % FWT_MOD;
+                }
+            }
+        }
+    }
+    if (invert && op == BitwiseOp::Xor) {
+        long long inv_n = 1, base = n, e = FWT_MOD - 2;
+        for (; e; e >>= 1, base = base * base % FWT_MOD)
+            if (e & 1) inv_n = inv_n * base % FWT_MOD;
+        for (auto& x : a) x = x * inv_n % FWT_MOD;
+    }
+}
+
+std::vector<long long> bitwise_convolution(std::vector<long long> a,
+                                          std::vector<long long> b, BitwiseOp op) {
+    if (a.empty() || b.empty()) return {};
+    int n = 1;
+    while (n < static_cast<int>(std::max(a.size(), b.size()))) n <<= 1;
+    a.resize(n); b.resize(n);
+    for (auto& x : a) x = (x % FWT_MOD + FWT_MOD) % FWT_MOD;
+    for (auto& x : b) x = (x % FWT_MOD + FWT_MOD) % FWT_MOD;
+    fwt(a, op, false); fwt(b, op, false);
+    for (int i = 0; i < n; ++i) a[i] = a[i] * b[i] % FWT_MOD;
+    fwt(a, op, true);
+    return a;
+}
+```
+
+#### 4.7.5 离散凸 / 凹序列的 min/max-plus 卷积
+
+两输入均为离散凸序列（相邻差分单调不减）时，min-plus 卷积等价于合并两份有序差分；两输入均为离散凹序列（差分单调不增）时，max-plus 同理。时间、空间均 O(N+M)，结果长度 N+M-1。输入必须为连续有限值序列，不能夹带表示不可达的 INF；相邻差值、输出和均须在 `long long` 范围内。**任意序列不能套用此优化。**
+
+```cpp
+#include <vector>
+
+// maximize=false：两输入均凸，求 min-plus。
+// maximize=true ：两输入均凹，求 max-plus。
+std::vector<long long> slope_convolution(const std::vector<long long>& a,
+                                        const std::vector<long long>& b,
+                                        bool maximize = false) {
+    if (a.empty() || b.empty()) return {};
+    int n = static_cast<int>(a.size()), m = static_cast<int>(b.size());
+    std::vector<long long> c;
+    c.reserve(a.size() + b.size() - 1);
+    int i = 0, j = 0;
+    c.push_back(a[0] + b[0]);
+    while (i + 1 < n || j + 1 < m) {
+        bool take_a = (j + 1 == m);
+        if (i + 1 < n && j + 1 < m) {
+            long long da = a[i + 1] - a[i], db = b[j + 1] - b[j];
+            take_a = maximize ? da >= db : da <= db;
+        }
+        if (take_a) ++i;
+        else ++j;
+        c.push_back(a[i] + b[j]);
+    }
+    return c;
+}
+```
+
+对应南京 2022 H *Factories Once More* 的凹序列背包合并、2023 D *Red Black Tree* 的凸序列递推。这里只提供卷积原语；原题还需分别维护差分标记、树形 DP 状态，不能直接替换成普通 NTT。
+
 
 ### 4.8 高斯消元
 
@@ -6965,7 +7859,7 @@ vector<bool> game_dp(int N, const vector<int>& moves) {
 
 **English**: Group Knapsack | **Chinese**: 分组背包
 
-N 组物品，每组最多选一个。先枚举容量（01 方向），再枚举组内物品。复杂度 O(C * sum(k_i))。
+N 组物品，每组最多选一个。先枚举容量（01 方向），再枚举组内物品。复杂度 O(C \* sum(k_i))。
 
 ```cpp
 int group_knapsack(const vector<vector<pair<int,int>>>& groups, int C) {
@@ -6982,7 +7876,7 @@ int group_knapsack(const vector<vector<pair<int,int>>>& groups, int C) {
 
 **English**: Generalized Item Merge | **Chinese**: 泛化物品合并
 
-两个泛化物品 f,g 合并为 h[j] = max_{0<=k<=j}(f[k]+g[j-k])。复杂度 O(C^2)。
+两个泛化物品 f,g 合并为 h[j] = max\_{0<=k<=j}(f[k]+g[j-k])。复杂度 O(C^2)。
 
 ```cpp
 vector<int> merge_items(const vector<int>& a, const vector<int>& b, int C) {
@@ -10354,7 +11248,9 @@ pushup(x);
 ---
 
 ### 9.6 平衡树 (Balanced Binary Search Tree)
+
 #### 9.6.1 Treap (Tree + Heap)
+
 旋转 Treap，每个节点带随机优先级 `rnd`，通过左旋/右旋维护堆性质，期望深度 $O(\log n)$。
 
 ```cpp
@@ -10441,6 +11337,7 @@ struct Treap {
 ```
 
 #### 9.6.2 FHQ Treap (无旋 Treap)
+
 用 `split` 和 `merge` 替代旋转，代码更简洁，支持持久化。
 
 ```cpp
@@ -10533,6 +11430,7 @@ struct FHQTreap {
 ```
 
 #### 9.6.3 Splay
+
 通过 `splay` 操作将刚访问的节点旋转到根，均摊 $O(\log n)$，支持区间反转（翻转）。
 
 ```cpp
@@ -10590,6 +11488,7 @@ struct Splay {
 ```
 
 #### 9.6.4 对比
+
 | 特性       | Treap            | FHQ Treap        | Splay            |
 | ---------- | ---------------- | ---------------- | ---------------- |
 | 实现难度   | 中               | 低               | 高               |
@@ -10602,10 +11501,13 @@ struct Splay {
 ---
 
 ### 9.7 Bitset 优化
+
 #### 9.7.1 核心思想
+
 `std::bitset<N>` 一次可并行处理 $N=64$（或更大）个布尔值。当 $n \le 10^5$ 时，bitset 可将 $O(n^2)$ 压缩到 $O(n^2/64)$。
 
 #### 9.7.2 常见技巧
+
 ##### 传递闭包 (Transitive Closure)
 
 ```cpp
@@ -10671,6 +11573,7 @@ for (char c : t) ans = (ans << 1) & pos[c - 'a'];
 ```
 
 #### 9.7.3 性能注意事项
+
 - `bitset` 大小必须是编译期常量，可设为最大约束
 - `_Find_first()` / `_Find_next()` 是 GCC 扩展（使用 `__builtin_ctzll` 等）
 - 空间：`bitset<100000>` 约 12.5 KB，`bitset<N>` 数组 1000 行约 12.5 MB
@@ -10679,7 +11582,9 @@ for (char c : t) ans = (ans << 1) & pos[c - 'a'];
 ---
 
 ### 9.8 分块 (Sqrt Decomposition)
+
 #### 9.8.1 核心思想
+
 将长度为 $n$ 的数组分成 $\sqrt{n}$ 块，每块大小 $\le \sqrt{n}$：
 
 - 整块操作：$O(\sqrt{n})$ 块，每块 $O(1)$
@@ -10687,6 +11592,7 @@ for (char c : t) ans = (ans << 1) & pos[c - 'a'];
 - 单次操作 $O(\sqrt{n})$
 
 #### 9.8.2 基础实现
+
 ```cpp
 struct Block {
     int n, B;
@@ -10733,6 +11639,7 @@ struct Block {
 ```
 
 #### 9.8.3 经典应用
+
 | 问题                   | 分块思路                                         |
 | ---------------------- | ------------------------------------------------ |
 | 区间加 + 区间第 $k$ 小 | 块内维护排序数组，零散块重构 $O(\sqrt{n}\log n)$ |
@@ -10742,6 +11649,7 @@ struct Block {
 | 莫队                   | 基于分块的离线查询（见 9.1）                     |
 
 #### 9.8.4 块的大小选择
+
 - 最经典：$B = \sqrt{n}$，平衡整块与零散
 - 重构代价大（如排序）：$B = \sqrt{n \log n}$
 - 仅整块查询、零散点修改：$B = \sqrt{q}$（询问驱动）
@@ -10749,18 +11657,22 @@ struct Block {
 ---
 
 ### 9.9 虚树 (Virtual Tree)
+
 #### 9.9.1 问题引入
+
 给定一棵树，多次询问，每次给出 $k$ 个关键点（$\sum k \le 2\times10^5$）。需要在这些关键点之间进行 DP 或路径操作。
 
 建虚树：只保留关键点及其之间的 LCA，边为原树上缩链后的距离。虚树大小 $\le 2k-1$。
 
 #### 9.9.2 建树流程
+
 1. 对关键点按 DFS 序排序
 2. 将相邻点（含首尾）的 LCA 加入关键点集合
 3. 去重，再按 DFS 序排序
 4. 用单调栈维护"最右链"，逐步建边
 
 #### 9.9.3 实现
+
 ```cpp
 struct VirtualTree {
     int n, timer = 0;
@@ -10809,6 +11721,7 @@ struct VirtualTree {
 ```
 
 #### 9.9.4 经典应用
+
 - 多次询问树上关键点间的最小割 / 最大流
 - 树上关键点间的路径 DP（如消耗战 / 世界树）
 - 动态虚树：在原有虚树上增量建树
@@ -10816,10 +11729,13 @@ struct VirtualTree {
 ---
 
 ### 9.10 三元环计数 (3-Cycle Counting)
+
 #### 9.10.1 问题
+
 给定 $n$ 个节点、$m$ 条边的无向简单图，统计三元环（三角形）数量。$n,m \le 2\times10^5$。
 
 #### 9.10.2 算法
+
 重定向每条无向边：度数大的指向度数小的，度数相同时按编号。得到 DAG，每个节点出度 $\le \sqrt{m}$（因为若一个点出度 $> \sqrt{m}$，则其所有邻居度 $\ge$ 它，总度数至少 $\sqrt{m} \times \sqrt{m} = m$，矛盾）。
 
 算法：
@@ -10856,6 +11772,7 @@ long long count3Cycles(int n, vector<pair<int,int>>& edges) {
 ```
 
 #### 9.10.3 复杂度分析
+
 每条边在重定向后成为一条有向边。对于节点 $u$，内循环遍历其出边邻居 $v$ 的邻居 $w$，总 work 为 $\sum_u \sum_{v \in out(u)} out(v) = \sum_{(u,v)} out(v)$。
 
 每条有向边 $(u,v)$ 贡献 $out(v)$，其中 $out(v) \le \sqrt{m}$（若 $out(v) > \sqrt{m}$，则 $v$ 的度数更大，不会存在从度数大的点指向度数小的边被反向）。
@@ -10863,17 +11780,21 @@ long long count3Cycles(int n, vector<pair<int,int>>& edges) {
 总复杂度 $O(m \sqrt{m})$。
 
 #### 9.10.4 扩展：四元环计数
+
 四元环（4-cycle 无弦）也可在 $O(m \sqrt{m})$ 内计数。思想类似：按度数排序后标记。
 
 ---
 
 ### 9.11 Meet-in-the-Middle (折半搜索)
+
 #### 9.11.1 核心思想
+
 当搜索空间指数级但可分割时，将问题拆成两半分别搜索，再在中间合并。
 
 典型复杂度：从 $O(2^n)$ 降至 $O(2^{n/2} \log 2^{n/2}) = O(2^{n/2} \cdot n)$。
 
 #### 9.11.2 经典问题
+
 ##### 01 背包（n 小 W 大）
 
 $n \le 40$，容量 $W \le 10^9$，问最大价值。
@@ -10930,6 +11851,7 @@ int meetInMiddleKnapsack(int n, vector<int>& w, vector<int>& v, int maxW) {
 求 $n$ 个数中异或和为 $K$ 的子集个数。$n \le 40$。同样拆半，哈希表合并。
 
 #### 9.11.3 适用条件
+
 - $n$ 较小（$\le 40 \sim 50$），指数暴力不可行
 - 问题可表示为每个元素"选/不选"的组合
 - 答案可合并（前半与后半独立，合并时能用排序/哈希/双指针处理）
@@ -10937,10 +11859,13 @@ int meetInMiddleKnapsack(int n, vector<int>& w, vector<int>& v, int maxW) {
 ---
 
 ### 9.12 随机化技巧
+
 #### 9.12.1 核心思想
+
 用随机数将确定性困难转化为高概率正确。常用于：哈希判断相等、随机打乱消除最坏情况、随机采样逼近答案。
 
 #### 9.12.2 随机哈希 (XorHash / Zobrist Hashing)
+
 给每种可能的值分配一个随机 64 位整数，集合的哈希值为所有元素的异或和。判断两集合是否相等：比较哈希值，错误概率 $O(2^{-64})$。
 
 ```cpp
@@ -11023,6 +11948,7 @@ struct XorHash {
 常见用法：区间可重集判等、树上路径点/边集判等、排列检测、边区间覆盖（异或差分 + 随机哈希）、字符串多重集比较、图同构概率筛（WL 哈希）。
 
 #### 9.12.3 随机打乱 (Random Shuffle)
+
 消除输入顺序带来的最坏情况（快速排序的 pivot、Treap 的随机优先级等）。
 
 ```cpp
@@ -11039,6 +11965,7 @@ for (int T = 0; T < 100; T++) {
 ```
 
 #### 9.12.4 随机采样 / 随机 pivot
+
 - 区间第 $k$ 小（随机 pivot 期望 $O(n)$）
 - 平面最近点对（随机分块期望 $O(n)$）
 - 最小圆覆盖：随机增量法，$O(n)$ 期望
@@ -11070,6 +11997,7 @@ Circle minCircle(vector<Point>& pts) {
 ```
 
 #### 9.12.5 随机化算法总结
+
 | 技巧                      | 典型问题                       | 复杂度                     |
 | ------------------------- | ------------------------------ | -------------------------- |
 | XorHash                   | 可重集判等、区间 shuffle 检测  | $O(n)$ 预处理，$O(1)$ 查询 |
@@ -11082,6 +12010,7 @@ Circle minCircle(vector<Point>& pts) {
 | Miller-Rabin              | 素数判定                       | $O(k \log^3 n)$            |
 
 #### 9.12.6 Belady 最优缓存（未来最远淘汰）
+
 **English**: Belady's Optimal Cache (Furthest-in-Future) | **Chinese**: Belady 最优缓存 / 未来最远淘汰
 
 缓存容量 $k$，已知完整请求序列，每次缓存满时淘汰**未来最晚再次出现**的元素。
@@ -11129,6 +12058,7 @@ int belady(int k, const vi& req) {
 > 则可以在 $x$ 的首次出现处将 $x$ 替换为 $y$，得到不劣的解。
 
 #### 9.12.7 析合树（Divide-combine Tree）
+
 **English**: Divide-combine Tree (析合树) | **Chinese**: 析合树
 
 表示排列所有「连续段」层级结构的树。连续段 = 区间 `[l,r]` 满足 $\max-\min=r-l$（值域也是连续区间）。
