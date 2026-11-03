@@ -484,6 +484,25 @@ struct HLD {
 - **线段树选择**：迭代版（2N 空间）常数远优于递归版（4N 空间），推荐 KACTL 风格。仅在需要懒标记/延迟下推的区间修改场景才用递归版。
 - **树状数组二分**：BIT 自带 `lower_bound`/`select` 功能（KACTL 和 jiangly 均有），O(log N) 找到前缀和位置，无需外部二分。
 
+### 摩尔投票
+```cpp
+int candidate = 0;
+int cnt = 0;
+
+for (int x : a) {
+    if (cnt == 0) {
+        candidate = x;
+        cnt = 1;
+    }
+    else if (x == candidate) {
+        cnt++;
+    }
+    else {
+        cnt--;
+    }
+}
+```
+
 ### 懒删除堆（Lazy Deletion Heap）
 
 **English**: Lazy Deletion Heap | **Chinese**: 懒删除堆 / 延迟删除优先队列
