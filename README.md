@@ -30,20 +30,20 @@
 - **10+ 章节**覆盖竞赛编程主要领域
 - **~10,000 行** C++ 模板，参考 KACTL、jiangly 等竞赛标杆
 - **复杂度速查表**，每个算法标注时间/空间复杂度
-- **中英双语注释**，便于理解
-- **即拷即用**，每个代码块可独立编译
+- **关键实现带复杂度与边界说明**
+- **模板节选为主**：标注“完整实现”的代码块可直接使用，其余片段需按题面补全
 
 ## 快速开始
 
 ```bash
-git clone https://github.com/sixtdreanight/algorithm-templates.git
+git clone https://github.com/dreamnight16/algorithm-templates.git
 cd algorithm-templates
 
 # 浏览模板
 cat algorithm-notebook-cn.md
 
-# 验证代码可编译
-make verify
+# 摘出一个代码块，补全 main 后单独编译
+g++ -std=c++20 -O2 -Wall snippet.cpp -o snippet
 ```
 
 ## 反馈与贡献

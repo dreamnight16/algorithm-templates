@@ -30,20 +30,20 @@ It's still a work in progress — **feedback, bug reports, and pull requests are
 - **10+ chapters** covering major competitive programming domains
 - **~10,000 lines** of C++ templates, referenced against KACTL and jiangly
 - **Complexity cheat sheets** for every algorithm
-- **Bilingual comments** (Chinese + English)
-- **Copy-paste ready** — each code block compiles independently
+- **Complexity and boundary notes** on the core implementations
+- **Excerpt-first**: blocks marked as complete implementations are self-contained; other snippets need problem-specific glue
 
 ## Quick Start
 
 ```bash
-git clone https://github.com/sixtdreanight/algorithm-templates.git
+git clone https://github.com/dreamnight16/algorithm-templates.git
 cd algorithm-templates
 
 # Browse templates
 cat algorithm-notebook-cn.md
 
-# Verify compilation
-make verify
+# Extract a block, add a main, then compile it
+g++ -std=c++20 -O2 -Wall snippet.cpp -o snippet
 ```
 
 ## Feedback & Contributions

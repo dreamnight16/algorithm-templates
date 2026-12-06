@@ -31,23 +31,20 @@
 - **10 以上の章**で競技プログラミングの主要分野をカバー
 - **約 10,000 行**の C++ テンプレート、KACTL・jiangly を参考
 - **計算量チートシート**付き
-- **中英バイリンガルコメント**
-- **コピペで使える** — 各コードブロックが独立してコンパイル可能
+- **主要な実装に計算量と境界条件の注記**
+- **抜粋中心**：「完全実装」と明記されたブロックはそのまま使えるが、それ以外は問題ごとの補完が必要
 
 ## クイックスタート
 
 ```bash
-git clone https://github.com/sixtdreanight/algorithm-templates.git
+git clone https://github.com/dreamnight16/algorithm-templates.git
 cd algorithm-templates
 
 # テンプレートを閲覧
 cat algorithm-notebook-cn.md
 
-# コンパイル確認
-make verify
-
-# スニペットをテスト
-g++ -std=c++20 -O2 -Wall test.cpp -o test && ./test
+# ブロックを抜き出し、main を補ってから単体でコンパイル
+g++ -std=c++20 -O2 -Wall snippet.cpp -o snippet
 ```
 
 ## フィードバックと貢献

@@ -16,7 +16,7 @@
 
 ## 关于本仓库
 
-这是我在竞赛编程中积累的个人算法模板集，涵盖数据结构、图论、数学、字符串、动态规划、计算几何、网络流及高级技巧。所有实现参考了 KACTL、jiangly 等竞赛标杆，带有中英双语注释，方便自己赛时使用，也希望能对各位有所帮助。
+这是我在竞赛编程中积累的个人算法模板集，涵盖数据结构、图论、数学、字符串、动态规划、计算几何、网络流及高级技巧。所有实现参考了 KACTL、jiangly 等竞赛标杆，关键实现附有复杂度与边界说明，方便自己赛时使用，也希望能对各位有所帮助。
 
 板子还在不断完善中，**欢迎大家指出错误、提 Issue 或 PR，共同学习进步。**
 
@@ -31,23 +31,20 @@
 - **10+ 章节**覆盖竞赛编程主要领域
 - **~10,000 行** C++ 模板，参考 KACTL、jiangly 等竞赛标杆
 - **复杂度速查表**，每个算法标注时间/空间复杂度
-- **中英双语注释**，逐步解释算法原理
-- **即拷即用**，每个代码块依赖最小化、可独立编译
+- **关键实现带复杂度与边界说明**
+- **模板节选为主**：标注“完整实现”的代码块可直接使用，其余片段需按题面补全
 
 ## 快速开始
 
 ```bash
-git clone https://github.com/sixtdreanight/algorithm-templates.git
+git clone https://github.com/dreamnight16/algorithm-templates.git
 cd algorithm-templates
 
 # 浏览模板
 cat algorithm-notebook-cn.md
 
-# 验证代码可编译
-make verify
-
-# 编译测试某个片段
-g++ -std=c++20 -O2 -Wall test.cpp -o test && ./test
+# 摘出一个代码块，补全 main 后单独编译
+g++ -std=c++20 -O2 -Wall snippet.cpp -o snippet
 ```
 
 ## 反馈与贡献
