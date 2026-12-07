@@ -14,6 +14,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C++17/20](https://img.shields.io/badge/C%2B%2B-17%2F20-00599C.svg?logo=c%2B%2B)](https://isocpp.org/)
 
+<p align="center">
+  <img src="docs/compile-gate.svg" alt="コンパイル検証：ノートブック、コードブロック解析、共通 typedef、ブロック単位の g++ コンパイル、合否レポート" width="100%">
+</p>
+<p align="center"><sub>243 個の C++ コードブロックを個別にコンパイルし、既定では共通 typedef ブロックを先頭に付けます。</sub></p>
+
 ## 本リポジトリについて
 
 これは競技プログラミングの練習を通じて蓄積した個人のアルゴリズムテンプレート集です。データ構造、グラフ理論、数学、文字列、動的計画法、計算幾何学、ネットワークフロー、高度なテクニックをカバーしています。

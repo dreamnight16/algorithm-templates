@@ -14,6 +14,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C++17/20](https://img.shields.io/badge/C%2B%2B-17%2F20-00599C.svg?logo=c%2B%2B)](https://isocpp.org/)
 
+<p align="center">
+  <img src="docs/compile-gate.svg" alt="Compile gate: notebook, block parser, common typedef context, per-block g++ compile, pass/fail report" width="100%">
+</p>
+<p align="center"><sub>Each of the 243 C++ blocks is compiled on its own; the common typedef block is prepended by default.</sub></p>
+
 ## About
 
 This is my personal collection of algorithm templates accumulated through competitive programming practice, covering data structures, graph theory, mathematics, strings, dynamic programming, computational geometry, network flows, and advanced techniques.

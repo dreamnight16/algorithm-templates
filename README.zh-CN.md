@@ -14,6 +14,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C++17/20](https://img.shields.io/badge/C%2B%2B-17%2F20-00599C.svg?logo=c%2B%2B)](https://isocpp.org/)
 
+<p align="center">
+  <img src="docs/compile-gate.svg" alt="编译校验：笔记本、代码块解析、公共类型定义、逐块 g++ 编译、通过/失败报告" width="100%">
+</p>
+<p align="center"><sub>243 个 C++ 代码块逐个独立编译；默认前置常用类型定义块。</sub></p>
+
 ## 关于本仓库
 
 这是我在竞赛编程中积累的个人算法模板集，涵盖数据结构、图论、数学、字符串、动态规划、计算几何、网络流及高级技巧。所有实现参考了 KACTL、jiangly 等竞赛标杆，关键实现附有复杂度与边界说明，方便自己赛时使用，也希望能对各位有所帮助。

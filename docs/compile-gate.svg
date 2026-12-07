@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="880" viewBox="0 0 1400 880" role="img" aria-labelledby="title desc">
+<title id="title">Algorithm notebook compile gate</title>
+<desc id="desc">algorithm-notebook-cn.md holds 12,835 lines and 243 C++ blocks; check_snippets.py prepends the common typedef block, compiles each block separately with g++, and reports per-block failures.</desc>
+<rect width="1400" height="880" fill="#F6EEDB"/>
+<rect x="64" y="54" width="8" height="8" fill="#E4FF4F"/>
+<text x="84" y="63" font-family="Consolas, monospace" font-size="13" letter-spacing="2.2" fill="#12101F">ALGORITHM-TEMPLATES / COMPILE GATE</text>
+<text x="1336" y="63" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#6B6577">C++17 / NO BUILD SYSTEM</text>
+<text x="64" y="139" font-family="Arial Black, Arial, sans-serif" font-size="52" font-weight="900" fill="#12101F" letter-spacing="-1.5">243 blocks, one compiler gate.</text>
+<text x="64" y="176" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#4B4558">The notebook is the product. A block that does not compile is a broken template, so every fence is checked separately.</text>
+<line x1="64" y1="203" x2="1336" y2="203" stroke="#12101F" stroke-opacity=".22"/>
+
+<rect x="64" y="230" width="500" height="272" fill="#12101F"/>
+<text x="88" y="260" font-family="Consolas, monospace" font-size="10" letter-spacing="1.8" fill="#E4FF4F">SOURCE / ONE MARKDOWN FILE</text>
+<text x="88" y="294" font-family="Arial Black, Arial, sans-serif" font-size="21" fill="#F6EEDB">algorithm-notebook-cn.md</text>
+<text x="88" y="326" font-family="Consolas, monospace" font-size="26" fill="#E4FF4F">12,835 lines</text>
+<text x="88" y="351" font-family="Consolas, monospace" font-size="26" fill="#E4FF4F">243 C++ blocks</text>
+<text x="88" y="380" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#C9C1D6">Each block keeps its heading and line span.</text>
+<g font-family="Consolas, monospace" font-size="10" fill="#C9C1D6">
+  <text x="88" y="408">数据结构 / 图论 / 数学 / 字符串</text>
+  <text x="88" y="426">动态规划 / 计算几何 / 网络流 / 技巧</text>
+</g>
+<line x1="88" y1="444" x2="540" y2="444" stroke="#9690AA" stroke-opacity=".35"/>
+<text x="88" y="466" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#9690AA">Excerpts are not all standalone: later blocks may</text>
+<text x="88" y="482" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#9690AA">assume definitions from earlier blocks.</text>
+
+<rect x="588" y="230" width="748" height="272" fill="#FFF8E7" stroke="#12101F" stroke-opacity=".24"/>
+<text x="612" y="260" font-family="Consolas, monospace" font-size="10" letter-spacing="1.8" fill="#4238FF">CHECK / tools/check_snippets.py</text>
+<g>
+  <rect x="612" y="280" width="156" height="62" fill="#FFF8E7" stroke="#12101F" stroke-opacity=".36"/>
+  <text x="626" y="302" font-family="Consolas, monospace" font-size="10" fill="#6B6577">01</text>
+  <text x="626" y="322" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#12101F">parse_blocks</text>
+  <text x="626" y="336" font-family="Consolas, monospace" font-size="9" fill="#6B6577">fence + heading</text>
+  <path d="M768 311 H786" stroke="#12101F"/><path d="M786 306 L795 311 L786 316 Z" fill="#12101F"/>
+  <rect x="798" y="280" width="156" height="62" fill="#FFF8E7" stroke="#12101F" stroke-opacity=".36"/>
+  <text x="812" y="302" font-family="Consolas, monospace" font-size="10" fill="#6B6577">02</text>
+  <text x="812" y="322" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#12101F">common_context</text>
+  <text x="812" y="336" font-family="Consolas, monospace" font-size="9" fill="#6B6577">first typedef block</text>
+  <path d="M954 311 H972" stroke="#12101F"/><path d="M972 306 L981 311 L972 316 Z" fill="#12101F"/>
+  <rect x="984" y="280" width="156" height="62" fill="#E4FF4F"/>
+  <text x="998" y="302" font-family="Consolas, monospace" font-size="10" fill="#12101F">03</text>
+  <text x="998" y="322" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#12101F">compile_one</text>
+  <text x="998" y="336" font-family="Consolas, monospace" font-size="9" fill="#12101F">separate .cpp / .o</text>
+  <path d="M1140 311 H1158" stroke="#12101F"/><path d="M1158 306 L1167 311 L1158 316 Z" fill="#12101F"/>
+  <rect x="1170" y="280" width="142" height="62" fill="#12101F"/>
+  <text x="1184" y="302" font-family="Consolas, monospace" font-size="10" fill="#9690AA">04</text>
+  <text x="1184" y="322" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#F6EEDB">report</text>
+  <text x="1184" y="336" font-family="Consolas, monospace" font-size="9" fill="#E4FF4F">PASS / FAIL</text>
+</g>
+<rect x="612" y="362" width="700" height="34" fill="#F6EEDB"/>
+<text x="624" y="384" font-family="Consolas, monospace" font-size="11" fill="#12101F">g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -c block_NNN.cpp</text>
+<text x="612" y="420" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#4B4558">ThreadPool: min(8, CPU) jobs. Per-block timeout defaults to 120 s. The common typedef block is prepended by default; pass</text>
+<text x="612" y="438" font-family="Consolas, monospace" font-size="10" fill="#6B6577">--context none to check standalone excerpts, --only N for one block, --json for a machine-readable report.</text>
+<text x="612" y="470" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#12101F">Exit code is 0 only when every selected block compiles; a failure prints the block number, line span, and first error.</text>
+<text x="612" y="488" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Unclosed fences and missing compilers exit 2 before any block is compiled.</text>
+
+<rect x="64" y="534" width="612" height="252" fill="#FFF8E7" stroke="#12101F" stroke-opacity=".24"/>
+<rect x="64" y="534" width="7" height="252" fill="#1B9D7B"/>
+<text x="92" y="568" font-family="Consolas, monospace" font-size="11" letter-spacing="1.6" fill="#1B9D7B">WHAT THE GATE PROVES</text>
+<text x="92" y="602" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#12101F">Every selected block compiles as its own translation unit.</text>
+<text x="92" y="626" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#12101F">Unclosed fences fail with the fence line; compiler errors keep</text>
+<text x="92" y="646" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#12101F">the first diagnostic and the block's heading.</text>
+<text x="92" y="670" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#12101F">The JSON report carries line spans and commands, so CI can</text>
+<text x="92" y="690" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#12101F">gate on the same data without scraping console text.</text>
+<text x="92" y="724" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Command: python tools/check_snippets.py</text>
+<text x="92" y="742" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Observed: 243 blocks parsed; run the command for the current pass count.</text>
+
+<rect x="700" y="534" width="636" height="252" fill="#12101F"/>
+<rect x="700" y="534" width="7" height="252" fill="#FF5B7C"/>
+<text x="728" y="568" font-family="Consolas, monospace" font-size="11" letter-spacing="1.6" fill="#FF5B7C">WHAT IT DOES NOT PROVE</text>
+<text x="728" y="602" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#F6EEDB">Runtime correctness, complexity, or numerical accuracy.</text>
+<text x="728" y="626" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#F6EEDB">A template can compile and still be wrong.</text>
+<text x="728" y="656" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#F6EEDB">Standalone copy-paste for every excerpt. Use</text>
+<text x="728" y="676" font-family="Consolas, monospace" font-size="12" fill="#E4FF4F">--context none</text>
+<text x="728" y="696" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#F6EEDB">when that is the property you need.</text>
+<text x="728" y="726" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#F6EEDB">That the notebook is one program: it is a collection,</text>
+<text x="728" y="746" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#F6EEDB">and each block is compiled in isolation.</text>
+<text x="728" y="770" font-family="Consolas, monospace" font-size="10" fill="#9690AA">No CI workflow is checked in; the checker is the local gate.</text>
+
+<line x1="64" y1="822" x2="1336" y2="822" stroke="#12101F" stroke-opacity=".22"/>
+<text x="64" y="844" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Source: tools/check_snippets.py, algorithm-notebook-cn.md (parsed 2026-12-07), README.en.md / README.md / README.zh-CN.md / README.zh-TW.md / README.ja.md.</text>
+<text x="1336" y="844" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#6B6577">DNDL 2.0 diagram</text>
+</svg>

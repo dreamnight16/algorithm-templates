@@ -14,6 +14,11 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C++17/20](https://img.shields.io/badge/C%2B%2B-17%2F20-00599C.svg?logo=c%2B%2B)](https://isocpp.org/)
 
+<p align="center">
+  <img src="docs/compile-gate.svg" alt="編譯校驗：筆記本、程式碼區塊解析、公共型別定義、逐塊 g++ 編譯、通過/失敗報告" width="100%">
+</p>
+<p align="center"><sub>243 個 C++ 程式碼區塊逐個獨立編譯；預設前置常用型別定義區塊。</sub></p>
+
 ## 關於本倉庫
 
 這是我在競賽程式設計中積累的個人演算法模板集，涵蓋資料結構、圖論、數學、字串、動態規劃、計算幾何、網路流及進階技巧。所有實作參考了 KACTL、jiangly 等競賽標竿，關鍵實作附有複雜度與邊界說明，方便自己賽時使用，也希望能對各位有所幫助。
