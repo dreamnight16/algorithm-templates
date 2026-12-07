@@ -28,7 +28,7 @@ It's still a work in progress — **feedback, bug reports, and pull requests are
 ## Features
 
 - **10+ chapters** covering major competitive programming domains
-- **~10,000 lines** of C++ templates, referenced against KACTL and jiangly
+- **243 C++ code blocks (~9,800 lines)**, referenced against KACTL and jiangly
 - **Complexity cheat sheets** for every algorithm
 - **Complexity and boundary notes** on the core implementations
 - **Excerpt-first**: blocks marked as complete implementations are self-contained; other snippets need problem-specific glue
@@ -45,6 +45,18 @@ cat algorithm-notebook-cn.md
 # Extract a block, add a main, then compile it
 g++ -std=c++20 -O2 -Wall snippet.cpp -o snippet
 ```
+
+## Code Block Compilation Check
+
+The repository includes `tools/check_snippets.py`, which compiles each C++ block in `algorithm-notebook-cn.md` as a separate translation unit. The opening "Common Typedefs" block is prepended by default, so the check verifies whether a snippet compiles in that context, not whether it is runtime-correct.
+
+```bash
+python tools/check_snippets.py
+```
+
+The script runs `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -c` and needs a local `g++`; `--gxx` selects another compiler. Exit code 0 means all blocks compiled, 1 means at least one failed, and 2 means the notebook, compiler, or requested block is missing. `--json report.json` writes a per-block report, `--only N` compiles a single block, and `--context none` disables the shared context.
+
+Current result: 127 of 243 blocks passed and 116 failed. The failures are mostly snippets that rely on types or functions defined earlier (`EdgeList`, `Dinic`, `Point`, ...) and top-level statements that only demonstrate usage. The repository does not add glue code just to make them pass; the fixes applied so far address unambiguous declaration and naming errors.
 
 ## Feedback & Contributions
 

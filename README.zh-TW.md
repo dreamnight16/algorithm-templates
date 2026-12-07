@@ -22,14 +22,14 @@
 
 ## 文件
 
-- **[algorithm-notebook-cn.md](algorithm-notebook-cn.md)** — 完整模板集（~10,700 行）
+- **[algorithm-notebook-cn.md](algorithm-notebook-cn.md)** — 完整模板集（12,835 行，243 個 C++ 程式碼區塊）
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — 貢獻指南
 - **[SECURITY.md](SECURITY.md)** — 安全漏洞回報
 
 ## 特性
 
 - **10+ 章節**覆蓋競賽程式設計主要領域
-- **~10,000 行** C++ 模板，參考 KACTL、jiangly 等競賽標竿
+- **243 個 C++ 程式碼區塊（約 9,800 行）**，參考 KACTL、jiangly 等競賽標竿
 - **複雜度速查表**，每個演算法標註時間/空間複雜度
 - **關鍵實作帶複雜度與邊界說明**
 - **以模板節選為主**：標註「完整實作」的程式碼區塊可直接使用，其餘片段需依題目補全
@@ -46,6 +46,18 @@ cat algorithm-notebook-cn.md
 # 取出一個程式碼區塊，補齊 main 後單獨編譯
 g++ -std=c++20 -O2 -Wall snippet.cpp -o snippet
 ```
+
+## 程式碼區塊編譯檢查
+
+倉庫內建 `tools/check_snippets.py`，將 `algorithm-notebook-cn.md` 中的 C++ 程式碼區塊逐一當作獨立翻譯單元編譯。預設會先把開頭的「常用型別定義」區塊前置到每個區塊，因此檢查的是片段在該上下文中能否編譯，而非執行時是否正確。
+
+```bash
+python tools/check_snippets.py
+```
+
+腳本呼叫 `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -c`，需要本機有 `g++`；`--gxx` 可指定編譯器。結束碼 0 表示全部通過，1 表示有失敗，2 表示筆記本、編譯器或指定區塊缺少。`--json report.json` 輸出逐區塊報告，`--only N` 只編譯第 N 塊，`--context none` 關閉共用上下文。
+
+目前執行結果：243 個區塊中 127 個通過、116 個失敗。失敗主要是依賴前文型別或函式的片段（如 `EdgeList`、`Dinic`、`Point`）以及只展示用法的頂層敘述；倉庫不會為了通過檢查而補寫膠水程式碼。已修正的是明確的宣告與命名錯誤。
 
 ## 回饋與貢獻
 

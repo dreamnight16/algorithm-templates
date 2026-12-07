@@ -24,7 +24,7 @@
 所有贡献请遵循与现有模板一致的风格：
 
 - **C++17/20** — 使用现代特性（`auto`、结构化绑定等）
-- **自包含** — 每个代码块能独立编译
+- **片段优先** — 标注“完整实现”的块应能独立编译；其余片段可依赖前文定义，提交前用 `tools/check_snippets.py` 检查
 - **中英双语注释** — 保持现有风格
 - **标注复杂度** — `// O(N log N)` 或等价注释
 - **不用 `using namespace std`** 在可复用的代码块中，用 `std::` 限定
@@ -46,11 +46,13 @@
 
 ## 编译验证
 
-提交前请确保代码能编译通过：
+提交前先跑仓库自带的块级编译检查：
 
 ```bash
-g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic your_test.cpp -o test && ./test
+python tools/check_snippets.py
 ```
+
+该脚本以 `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -c` 编译每个代码块，并把开头的“常用类型定义”块作为公共上下文前置。单个片段仍可用 `g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic your_test.cpp -o test && ./test` 验证做题时的完整程序。
 
 ## 行为准则
 

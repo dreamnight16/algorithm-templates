@@ -1737,10 +1737,10 @@ struct SparseTable2D {
 
 ```cpp
 struct DSU {
-    vi par, sz;
+    vi par, sub;
     int comps;  // 连通分量个数
 
-    DSU(int n) : par(n), sz(n, 1), comps(n) {
+    DSU(int n) : par(n), sub(n, 1), comps(n) {
         iota(all(par), 0);
     }
 
@@ -1752,15 +1752,15 @@ struct DSU {
     bool unite(int a, int b) {
         a = find(a), b = find(b);
         if (a == b) return false;
-        if (sz[a] < sz[b]) swap(a, b);
+        if (sub[a] < sub[b]) swap(a, b);
         par[b] = a;
-        sz[a] += sz[b];
+        sub[a] += sub[b];
         comps--;
         return true;
     }
 
     bool same(int a, int b) { return find(a) == find(b); }
-    int size(int x) { return sz[find(x)]; }
+    int size(int x) { return sub[find(x)]; }
 };
 
 // ---- KACTL 风格紧凑 DSU（单个 vector e，负数表示集合大小）----
@@ -4699,7 +4699,7 @@ std::vector<long long> slope_convolution(const std::vector<long long>& a,
 // 若有解，ans 将包含一组可行解
 int gauss(vector<vector<double>>& a, vector<double>& b, vector<double>& ans) {
     int n = sz(a), m = sz(a[0]);
-    vvi where(m, -1);
+    vi where(m, -1);
     ans.assign(m, 0);
 
     for (int col = 0, row = 0; col < m && row < n; ++col) {
@@ -7390,11 +7390,11 @@ long long digit_dp(long long n, int k) {
     reverse(digits.begin(), digits.end());
     int m = digits.size();
 
-    // memo[pos][tight][leadzero][cnt2]
+    // memo[pos][leadzero][cnt2]
     // 实际中 tight 维度可以不 memo（因为 tight 状态很少共享）
     // 或在非 tight 时存入，tight 时直接计算
-    static long long memo[20][2][2][20];
-    static int vis[20][2][2][20];
+    static long long memo[20][2][20];
+    static int vis[20][2][20];
     int case_id = 0;  // 多测清空用
 
     function<long long(int, bool, bool, int)> dfs =
@@ -11275,9 +11275,9 @@ pushup(x);
 ```cpp
 struct Treap {
     struct Node {
-        int val, rnd, sz, cnt, ch[2];  // cnt: 同值计数
+        int val, rnd, sub, cnt, ch[2];  // cnt: 同值计数
         Node() {}
-        Node(int v) : val(v), rnd(rand()), sz(1), cnt(1) { ch[0] = ch[1] = 0; }
+        Node(int v) : val(v), rnd(rand()), sub(1), cnt(1) { ch[0] = ch[1] = 0; }
     };
     vector<Node> t;
     int root = 0;
@@ -11285,7 +11285,7 @@ struct Treap {
     Treap() { t.push_back(Node()); }  // 0 号哨兵
 
     int newNode(int v) { t.push_back(Node(v)); return t.size() - 1; }
-    void pushup(int x) { t[x].sz = t[t[x].ch[0]].sz + t[t[x].ch[1]].sz + t[x].cnt; }
+    void pushup(int x) { t[x].sub = t[t[x].ch[0]].sub + t[t[x].ch[1]].sub + t[x].cnt; }
 
     void rotate(int &x, int d) {  // d=0 右旋, d=1 左旋
         int y = t[x].ch[d ^ 1];
@@ -11322,7 +11322,7 @@ struct Treap {
     }
 
     int kth(int x, int k) {  // 第 k 小
-        int left = t[t[x].ch[0]].sz;
+        int left = t[t[x].ch[0]].sub;
         if (k <= left) return kth(t[x].ch[0], k);
         if (k <= left + t[x].cnt) return t[x].val;
         return kth(t[x].ch[1], k - left - t[x].cnt);
@@ -11330,9 +11330,9 @@ struct Treap {
 
     int rnk(int &x, int v) {  // v 的排名（严格小于 v 的个数 + 1）
         if (!x) return 1;
-        if (v == t[x].val) return t[t[x].ch[0]].sz + 1;
+        if (v == t[x].val) return t[t[x].ch[0]].sub + 1;
         if (v < t[x].val) return rnk(t[x].ch[0], v);
-        return t[t[x].ch[0]].sz + t[x].cnt + rnk(t[x].ch[1], v);
+        return t[t[x].ch[0]].sub + t[x].cnt + rnk(t[x].ch[1], v);
     }
 
     int pre(int v) {  // 前驱
@@ -11362,8 +11362,8 @@ struct Treap {
 ```cpp
 struct FHQTreap {
     struct Node {
-        int val, rnd, sz, ch[2];
-        Node(int v = 0) : val(v), rnd(rand()), sz(1) { ch[0] = ch[1] = 0; }
+        int val, rnd, sub, ch[2];
+        Node(int v = 0) : val(v), rnd(rand()), sub(1) { ch[0] = ch[1] = 0; }
     };
     vector<Node> t;
 
@@ -11371,7 +11371,7 @@ struct FHQTreap {
 
     int newNode(int v) { t.push_back(Node(v)); return t.size() - 1; }
 
-    void pushup(int x) { t[x].sz = t[t[x].ch[0]].sz + t[t[x].ch[1]].sz + 1; }
+    void pushup(int x) { t[x].sub = t[t[x].ch[0]].sub + t[t[x].ch[1]].sub + 1; }
 
     // 按值 v 分裂：x 存 <= v 的节点，y 存 > v 的节点
     void split(int rt, int v, int &x, int &y) {
@@ -11389,7 +11389,7 @@ struct FHQTreap {
     // 按大小 k 分裂：x 存前 k 个，y 存剩余
     void splitK(int rt, int k, int &x, int &y) {
         if (!rt) { x = y = 0; return; }
-        int left = t[t[rt].ch[0]].sz;
+        int left = t[t[rt].ch[0]].sub;
         if (k <= left) {
             y = rt;
             splitK(t[rt].ch[0], k, x, t[rt].ch[0]);
@@ -11431,7 +11431,7 @@ struct FHQTreap {
     int rnk(int &rt, int v) {  // < v 的个数 + 1
         int x, y;
         split(rt, v - 1, x, y);
-        int ans = t[x].sz + 1;
+        int ans = t[x].sub + 1;
         rt = merge(x, y);
         return ans;
     }
@@ -11455,11 +11455,12 @@ struct FHQTreap {
 ```cpp
 struct Splay {
     struct Node {
-        int val, sz, ch[2], fa;
+        int val, sub, ch[2], fa;
         int rev;  // 翻转标记
-        Node(int v = 0) : val(v), sz(1), fa(0), rev(0) { ch[0] = ch[1] = 0; }
+        Node(int v = 0) : val(v), sub(1), fa(0), rev(0) { ch[0] = ch[1] = 0; }
     };
     vector<Node> t;
+    int root = 0;
 
     Splay() { t.push_back(Node()); } // 0哨兵
 
@@ -11469,7 +11470,7 @@ struct Splay {
         return t.size() - 1;
     }
 
-    void pushup(int x) { t[x].sz = t[t[x].ch[0]].sz + t[t[x].ch[1]].sz + 1; }
+    void pushup(int x) { t[x].sub = t[t[x].ch[0]].sub + t[t[x].ch[1]].sub + 1; }
     void pushdown(int x) {
         if (t[x].rev) {
             swap(t[x].ch[0], t[x].ch[1]);

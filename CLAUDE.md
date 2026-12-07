@@ -4,30 +4,32 @@
 
 ## Project overview
 
-A single comprehensive Markdown file (`algorithm-notebook-cn.md`, ~10,700 lines) containing battle-tested C++ implementations of common competitive programming algorithms. All code is self-contained and copy-paste ready for contests.
+A single comprehensive Markdown file (`algorithm-notebook-cn.md`, 12,835 lines, 243 fenced C++ blocks) containing competitive programming implementations. Many blocks are excerpts that rely on definitions from earlier blocks; the common typedef block is shared context, not a guarantee that every block is standalone.
 
 ## Tech stack
 
 - **Language**: C++17/20 (GCC 9+, Clang 10+, MSVC 2019+)
-- **Build**: No build system — code blocks are self-contained and compiled individually
+- **Build**: No build system — `tools/check_snippets.py` compiles blocks as separate translation units, prepending the common typedef block
 - **Format**: Markdown with fenced C++ code blocks
 
 ## File structure
 
 ```
-template/
-├── README.md                    # Project introduction and usage guide
-├── LICENSE                      # MIT License
-├── CONTRIBUTING.md              # Contribution guidelines
-├── .gitignore                   # C++ build artifacts, IDE files
-├── CLAUDE.md                    # This file
+.
+├── README.md / README.en.md / README.zh-CN.md / README.zh-TW.md / README.ja.md
+├── LICENSE
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── .gitignore
+├── CLAUDE.md
+├── tools/check_snippets.py      # Block-level compile check
 └── algorithm-notebook-cn.md     # Main template collection
 ```
 
 ## Code conventions
 
 - **Bilingual comments**: Chinese explanations with English algorithm names
-- **Self-contained blocks**: Each fenced code block compiles independently
+- **Excerpt-first blocks**: Complete implementations compile standalone; other snippets assume earlier definitions and use the common typedef block as context
 - **Complexity annotations**: `// O(N log N)` or equivalent on every entry
 - **Modern C++**: `auto`, structured bindings, `std::optional`, `using ll = long long`
 - **Named constants**: `INF`, `LINF`, `MOD` instead of magic numbers
@@ -45,8 +47,11 @@ template/
 ## Common commands
 
 ```bash
-# Verify a code block compiles
-g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic test.cpp -o test && ./test
+# Compile every fenced C++ block (common typedef block prepended)
+python tools/check_snippets.py
+
+# Compile one block only
+python tools/check_snippets.py --only 43
 
 # Strip leading numbers for extraction
 sed 's/^[0-9]\+\t//' algorithm-notebook-cn.md > stripped.md
