@@ -1,0 +1,33 @@
+name: New template or improvement
+description: Propose a new algorithm, data structure, or a clearer version of an existing template.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: Algorithm or data structure and where it belongs in the notebook.
+    validations:
+      required: true
+  - type: textarea
+    id: value
+    attributes:
+      label: Why it belongs here
+      description: What problem it solves that the current notebook does not cover.
+    validations:
+      required: true
+  - type: textarea
+    id: contract
+    attributes:
+      label: Complexity and assumptions
+      description: Time and space complexity, input constraints, and any mathematical assumptions.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example or reference
+      description: A short problem, test, or authoritative source. Do not paste code with an unclear license.
+    validations:
+      required: false

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the contribution guide
+    url: https://github.com/dreamnight16/algorithm-templates/blob/main/CONTRIBUTING.md
+    about: Template format, code style, and the block compile check.
+  - name: Discussions
+    url: https://github.com/dreamnight16/algorithm-templates/discussions
+    about: Questions and open-ended algorithm discussion.

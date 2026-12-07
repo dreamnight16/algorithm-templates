@@ -1,0 +1,39 @@
+name: Wrong or broken template
+description: Report a template that is incorrect, does not compile, or has the wrong complexity.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include the section name and the fenced block heading. A minimal reproducer or the exact compiler error is more useful than a screenshot.
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      description: Section and block heading in algorithm-notebook-cn.md.
+      placeholder: "图论 / 最短路 / Dijkstra"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What is wrong
+      description: The incorrect result, compile error, or complexity claim.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What the template should do, with a counterexample if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Reproduction
+      description: Compiler and version, command, input, and output.
+      render: shell
+    validations:
+      required: false
