@@ -9,8 +9,6 @@
 
 # ICPC/OI 演算法模板集
 
-**我個人的競賽程式設計板子，公開出來希望能幫到大家。**
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C++17/20](https://img.shields.io/badge/C%2B%2B-17%2F20-00599C.svg?logo=c%2B%2B)](https://isocpp.org/)
 
@@ -21,9 +19,9 @@
 
 ## 關於本倉庫
 
-這是我在競賽程式設計中積累的個人演算法模板集，涵蓋資料結構、圖論、數學、字串、動態規劃、計算幾何、網路流及進階技巧。所有實作參考了 KACTL、jiangly 等競賽標竿，關鍵實作附有複雜度與邊界說明，方便自己賽時使用，也希望能對各位有所幫助。
+這是我在競賽程式設計中積累的個人演算法模板集，涵蓋資料結構、圖論、數學、字串、動態規劃、計算幾何、網路流及進階技巧。實作參考了 KACTL、jiangly 等資料，關鍵實作附有複雜度與邊界說明，方便賽時查閱。
 
-板子還在不斷完善中，**歡迎大家指出錯誤、提 Issue 或 PR，共同學習進步。**
+模板仍在完善。錯誤與改進建議請提 Issue 或 PR。
 
 ## 文件
 
@@ -66,7 +64,7 @@ python tools/check_snippets.py
 
 ## 回饋與貢獻
 
-發現錯誤或有改進建議？歡迎提 [Issue](../../issues) 或直接發 [Pull Request](../../pulls)。大家一起完善這個板子 🤝
+發現錯誤或有改進建議？歡迎提 [Issue](../../issues) 或 [Pull Request](../../pulls)。
 
 ## 授權條款
 

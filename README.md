@@ -9,8 +9,6 @@
 
 # ICPC/OI Algorithm Template Collection
 
-**个人的竞赛编程模板集，公开出来希望能帮到大家。**
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C++17/20](https://img.shields.io/badge/C%2B%2B-17%2F20-00599C.svg?logo=c%2B%2B)](https://isocpp.org/)
 
@@ -21,14 +19,16 @@
 
 ## 关于本仓库
 
-这是我个人在竞赛编程中积累的算法模板集，涵盖数据结构、图论、数学、字符串、动态规划、计算几何、网络流及高级技巧。公开出来希望能对各位有所帮助。
+这是我在竞赛编程中积累的个人算法模板集，涵盖数据结构、图论、数学、字符串、动态规划、计算几何、网络流及高级技巧。实现参考了 KACTL、jiangly 等资料，关键实现附有复杂度与边界说明。
 
 模板仍在完善。错误与改进建议请提 Issue 或 PR。
 
 ## 文档
 
 - **[简体中文](README.zh-CN.md)** | **[繁體中文](README.zh-TW.md)** | **[日本語](README.ja.md)** | **[English](README.en.md)**
+- **[algorithm-notebook-cn.md](algorithm-notebook-cn.md)** — 完整模板集（12,835 行，243 个 C++ 代码块）
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — 如何参与贡献
+- **[SECURITY.md](SECURITY.md)** — 安全漏洞报告
 
 ## 特性
 

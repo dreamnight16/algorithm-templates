@@ -9,8 +9,6 @@
 
 # ICPC/OI Algorithm Template Collection
 
-**My personal competitive programming codebook — shared publicly in the hope it helps others.**
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C++17/20](https://img.shields.io/badge/C%2B%2B-17%2F20-00599C.svg?logo=c%2B%2B)](https://isocpp.org/)
 
@@ -21,14 +19,16 @@
 
 ## About
 
-This is my personal collection of algorithm templates accumulated through competitive programming practice, covering data structures, graph theory, mathematics, strings, dynamic programming, computational geometry, network flows, and advanced techniques.
+This is my personal collection of algorithm templates accumulated through competitive programming practice, covering data structures, graph theory, mathematics, strings, dynamic programming, computational geometry, network flows, and advanced techniques. Implementations reference KACTL and jiangly, and key implementations include complexity and boundary notes.
 
-It's still a work in progress — **feedback, bug reports, and pull requests are all welcome. Let's learn together.**
+The collection is still being revised. Feedback, bug reports, and pull requests are welcome.
 
 ## Docs
 
 - **[简体中文](README.zh-CN.md)** | **[繁體中文](README.zh-TW.md)** | **[日本語](README.ja.md)** | **[English](README.en.md)**
+- **[algorithm-notebook-cn.md](algorithm-notebook-cn.md)** — Full template collection (12,835 lines, 243 C++ code blocks)
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — How to contribute
+- **[SECURITY.md](SECURITY.md)** — Reporting security issues
 
 ## Features
 
@@ -65,7 +65,7 @@ Current result: 127 of 243 blocks passed and 116 failed. The failures are mostly
 
 ## Feedback & Contributions
 
-Found a bug or have a suggestion? Open an [Issue](../../issues) or submit a [Pull Request](../../pulls). Let's improve this together 🤝
+Found a bug or have a suggestion? Open an [Issue](../../issues) or submit a [Pull Request](../../pulls).
 
 ## License
 
