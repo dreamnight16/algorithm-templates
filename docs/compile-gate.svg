@@ -5,8 +5,8 @@
 <rect x="64" y="54" width="8" height="8" fill="#E4FF4F"/>
 <text x="84" y="63" font-family="Consolas, monospace" font-size="13" letter-spacing="2.2" fill="#12101F">ALGORITHM-TEMPLATES / COMPILE GATE</text>
 <text x="1336" y="63" text-anchor="end" font-family="Consolas, monospace" font-size="11" fill="#6B6577">C++17 / NO BUILD SYSTEM</text>
-<text x="64" y="139" font-family="Arial Black, Arial, sans-serif" font-size="52" font-weight="900" fill="#12101F" letter-spacing="-1.5">243 blocks, one compiler gate.</text>
-<text x="64" y="176" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#4B4558">The notebook is the product. A block that does not compile is a broken template, so every fence is checked separately.</text>
+<text x="64" y="139" font-family="Arial Black, Arial, sans-serif" font-size="52" font-weight="900" fill="#12101F" letter-spacing="-1.5">243 blocks, compiled one by one.</text>
+<text x="64" y="176" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#4B4558">Each fenced block is parsed with its heading and line span, then compiled as its own translation unit with g++. Excerpts are not all standalone.</text>
 <line x1="64" y1="203" x2="1336" y2="203" stroke="#12101F" stroke-opacity=".22"/>
 
 <rect x="64" y="230" width="500" height="272" fill="#12101F"/>
@@ -62,7 +62,7 @@
 <text x="92" y="670" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#12101F">The JSON report carries line spans and commands, so CI can</text>
 <text x="92" y="690" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#12101F">gate on the same data without scraping console text.</text>
 <text x="92" y="724" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Command: python tools/check_snippets.py</text>
-<text x="92" y="742" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Observed: 243 blocks parsed; run the command for the current pass count.</text>
+<text x="92" y="742" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Observed 2026-12-20 (g++ 16.1.0): 127 pass, 116 fail of 243.</text>
 
 <rect x="700" y="534" width="636" height="252" fill="#12101F"/>
 <rect x="700" y="534" width="7" height="252" fill="#FF5B7C"/>
@@ -77,6 +77,6 @@
 <text x="728" y="770" font-family="Consolas, monospace" font-size="10" fill="#9690AA">No CI workflow is checked in; the checker is the local gate.</text>
 
 <line x1="64" y1="822" x2="1336" y2="822" stroke="#12101F" stroke-opacity=".22"/>
-<text x="64" y="844" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Source: tools/check_snippets.py, algorithm-notebook-cn.md (parsed 2026-12-07), README.en.md / README.md / README.zh-CN.md / README.zh-TW.md / README.ja.md.</text>
-<text x="1336" y="844" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#6B6577">DNDL 2.0 diagram</text>
+<text x="64" y="844" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Source: tools/check_snippets.py, algorithm-notebook-cn.md (parsed 2026-12-20), README.en.md / README.md / README.zh-CN.md / README.zh-TW.md / README.ja.md.</text>
+<text x="1336" y="844" text-anchor="end" font-family="Consolas, monospace" font-size="10" fill="#6B6577">Technical diagram</text>
 </svg>

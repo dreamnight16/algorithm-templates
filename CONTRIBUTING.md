@@ -8,7 +8,7 @@
 
 发现算法实现有 bug 或者模板有改进空间？
 
-1. 到 [Issues](../../issues) 页面提交
+1. 到 [Issues](https://github.com/dreamnight16/algorithm-templates/issues) 页面提交
 2. 描述清楚问题：哪个章节、什么错误、期望的结果
 3. 最好附带一个最小复现样例
 
@@ -62,4 +62,4 @@ python tools/check_snippets.py
 
 ## 有疑问？
 
-直接提 [Issue](../../issues) 或者开 [Discussion](../../discussions)，看到会回复。
+直接提 [Issue](https://github.com/dreamnight16/algorithm-templates/issues)，看到会回复。

@@ -32,10 +32,10 @@ The collection is still being revised. Feedback, bug reports, and pull requests 
 
 ## Features
 
-- **10+ chapters** covering major competitive programming domains
+- **9 chapters** covering major competitive programming domains
 - **243 C++ code blocks (~9,800 lines)**, referenced against KACTL and jiangly
-- **Complexity cheat sheets** for every algorithm
-- **Complexity and boundary notes** on the core implementations
+- **Complexity cheat sheets** with time/space notes on many templates
+- **Complexity and boundary notes** on some implementations
 - **Excerpt-first**: blocks marked as complete implementations are self-contained; other snippets need problem-specific glue
 
 ## Quick Start
@@ -61,11 +61,11 @@ python tools/check_snippets.py
 
 The script runs `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -c` and needs a local `g++`; `--gxx` selects another compiler. Exit code 0 means all blocks compiled, 1 means at least one failed, and 2 means the notebook, compiler, or requested block is missing. `--json report.json` writes a per-block report, `--only N` compiles a single block, and `--context none` disables the shared context.
 
-Current result: 127 of 243 blocks passed and 116 failed. The failures are mostly snippets that rely on types or functions defined earlier (`EdgeList`, `Dinic`, `Point`, ...) and top-level statements that only demonstrate usage. The repository does not add glue code just to make them pass; the fixes applied so far address unambiguous declaration and naming errors.
+Current result (re-checked 2026-12-20 with g++ 16.1.0): 127 of 243 blocks passed and 116 failed. The failures are mostly snippets that rely on types or functions defined earlier (`EdgeList`, `Dinic`, `Point`, ...) and top-level statements that only demonstrate usage. The repository does not add glue code just to make them pass; the fixes applied so far address unambiguous declaration and naming errors.
 
 ## Feedback & Contributions
 
-Found a bug or have a suggestion? Open an [Issue](../../issues) or submit a [Pull Request](../../pulls).
+Found a bug or have a suggestion? Open an [Issue](https://github.com/dreamnight16/algorithm-templates/issues) or submit a [Pull Request](https://github.com/dreamnight16/algorithm-templates/pulls).
 
 ## License
 
